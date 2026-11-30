@@ -2584,7 +2584,7 @@ function folTick(){const W=S.week;if(S.fwk===W)return;S.fwk=W;const imp={},add=(
   if(z.pos&&age<52){add(z.a,z.pos==1?.012:z.pos<=10?.005:z.pos<=40?.002:.0007);if(z.viral>0)add(z.a,Math.min(5,z.viral)*.0012)}});
  (S.tours||[]).forEach(t=>{if(t.status==='cancel')return;const en=t.end!=null?t.end:t.st+8;if(W>=t.st&&W<=en)add(t.a,.004)});
  try{if(typeof t52State==='function')t52State().rivals.forEach(t=>{if(t.status==='on'){add(t.a,.004);if(t.open!=null)add(t.open,.004)}})}catch(er){}
- const FC=window.FOLCAP=window.FOLCAP||{};S.A.forEach(a=>{if(a.deb==null)return;let cap;if(a.ret&&a.fw!=null&&FC[a.id]&&W-FC[a.id].w<26)cap=FC[a.id].c;else{cap=fol0(a);if(a.ret)FC[a.id]={c:cap,w:W+(a.id%26)-13}}if(a.fw==null)a.fw=cap;const prev=a.fw;let g=imp[a.id]||0;
+ const FC=window.FOLCAP=window.FOLCAP||{};S.A.forEach(a=>{if(a.deb==null)return;let cap;if(a.ret&&a.fw!=null&&FC[a.id]&&W-FC[a.id].w<26)cap=FC[a.id].c;else{const CC=window.FOLCC=window.FOLCC||{},cc=CC[a.id];if(cc&&W>=cc.w&&W-cc.w<8)cap=cc.c;else{cap=fol0(a);CC[a.id]={c:cap,w:cc?W:W-(a.id%8)}}if(a.ret)FC[a.id]={c:cap,w:W+(a.id%26)-13}}if(a.fw==null)a.fw=cap;const prev=a.fw;let g=imp[a.id]||0;
   const aw=a.aw||0;if(a.fwAw==null)a.fwAw=aw;if(aw>a.fwAw){g+=(aw-a.fwAw)*.05;a.fwAw=aw}
   const idle=W-(a.last==null?-99:a.last);if(!a.hi&&!a.ret&&idle>20)g-=Math.min(.004,(idle-20)/6000);if(a.ret)g-=.0008;
   g+=.0012*(1+a.pop/50)+(R()-.5)*.004;
