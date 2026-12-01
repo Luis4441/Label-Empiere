@@ -2976,6 +2976,58 @@ function fycRun(y){if(!S.fyc)S.fyc={};if(S.fyc[y]||S.week<wkO(y,35))return S.fyc
 const _fycHeat=heatMap;heatMap=function(yi){const H=_fycHeat(yi);try{const y=2026+yi;(S.fyc&&S.fyc[y]||[]).forEach(r=>{const a=S.A[r.aid];if(a){const sg=S.S[r.sid],f=fycF(sg);H[a.id]=(H[a.id]||0)+4.5*f+(a.deb===y&&sg&&sg.crit>=6?1.5:0)}})}catch(er){}return H};
 const _fyc51Award=awardPosts;awardPosts=function(){const out=_fyc51Award();try{fyc51Posts().forEach(p=>out.push(p))}catch(er){console.error(er)}return out};
 
+/* ===== v60: discurso de agradecimiento de los ganadores de las 4 categorías principales de los Grammys (Álbum, Grabación, Canción y Artista Nuevo) ===== */
+(()=>{if(document.getElementById('g60-css'))return;const x=document.createElement('style');x.id='g60-css';x.textContent=`
+.g60{margin:10px 0;border-radius:15px;overflow:hidden;border:1px solid #f5c54244;background:linear-gradient(160deg,#120d03,#241808 60%,#0c0b10);color:#fff}
+.g60 .t{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid #ffffff14;background:linear-gradient(180deg,#f5c54214,#ffffff00)}
+.g60 .t small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}.g60 .t b{font-size:12px;color:#f5c542;letter-spacing:.05em;text-align:right}
+.g60 svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.g60 .cap{text-align:center;padding:2px 12px 12px;font-size:12px;color:#e9ddc0}.g60 .cap b{color:#f5c542}
+.g60-tx p{margin:8px 0 0;line-height:1.5}
+`;document.head.appendChild(x)})();
+/* tres imágenes distintas de una persona con el trofeo; se elige una al azar (fija por publicación) */
+function g60Person(v,a,uid){
+ const h=g50H(a.n),skin=['#f6d3b3','#e3b58a','#c68a5c','#9a6140','#6b412a'][h%5],hair=['#1b1410','#3b2416','#6b4423','#c9a24b','#8a1f1f','#2b2b3a'][(h>>3)%6],hue=h%360,suit='hsl('+hue+',55%,34%)',suit2='hsl('+hue+',60%,46%)';
+ const defs='<defs><linearGradient id="'+uid+'" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#a8780f"/></linearGradient><radialGradient id="'+uid+'b" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#f5c54255"/><stop offset="1" stop-color="#f5c54200"/></radialGradient></defs>';
+ const tr=(x,y,w,hh)=>'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" viewBox="0 0 64 100"><path d="M6 30C6 12 26 4 38 14L58 38C52 56 30 62 16 50 8 44 6 38 6 30Z" fill="url(#'+uid+')"/><rect x="27" y="58" width="10" height="26" rx="4" fill="url(#'+uid+')"/><path d="M12 98L14 86Q32 80 50 86L52 98Z" fill="url(#'+uid+')"/></svg>';
+ const arm=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+suit+'" stroke-width="13" stroke-linecap="round" fill="none"/>';
+ const hand=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="6.5" fill="'+skin+'"/>';
+ const torso='<path d="M24 150V114C24 96 40 90 60 90C80 90 96 96 96 114V150Z" fill="'+suit+'"/><path d="M50 90L60 108L70 90Z" fill="#f5efe6"/><path d="M60 108L56 150H64Z" fill="'+suit2+'" opacity=".55"/>';
+ const head='<rect x="54" y="76" width="12" height="16" fill="'+skin+'"/><ellipse cx="60" cy="62" rx="17" ry="20" fill="'+skin+'"/><path d="M42 60C40 36 80 36 78 60C72 49 50 49 42 60Z" fill="'+hair+'"/><circle cx="54" cy="64" r="1.8" fill="#2a1a12"/><circle cx="66" cy="64" r="1.8" fill="#2a1a12"/><path d="M54 71Q60 77 66 71" stroke="#7a3b2e" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ let body;
+ if(v===0)body=torso+head+arm(32,102,24,136)+hand(24,138)+arm(88,102,104,42)+tr(92,4,24,38)+hand(104,36); /* trofeo en alto */
+ else if(v===1)body=torso+head+arm(32,104,50,118)+arm(88,104,70,118)+tr(45,84,30,47)+hand(53,117)+hand(67,117); /* trofeo con las dos manos */
+ else body='<path d="M8 150V84" stroke="#9aa0b4" stroke-width="3"/><rect x="3" y="72" width="10" height="16" rx="5" fill="#cfd3e4"/>'+torso+head+arm(32,102,50,107)+hand(52,108)+arm(88,102,103,121)+tr(92,96,22,35)+hand(103,121); /* mano en el pecho y micrófono */
+ let conf='';for(let i=0;i<16;i++){const q=g50H(a.n+uid+i),cx=q%232+4,cy=(q>>8)%80+4;conf+='<rect x="'+cx+'" y="'+cy+'" width="5" height="9" rx="1" fill="'+['#f5c542','#ff6b9a','#7dd3fc','#a78bfa','#ffffff'][q%5]+'" transform="rotate('+(q%90)+' '+cx+' '+cy+')" opacity=".85"/>'}
+ return '<svg viewBox="0 0 240 170" role="img" aria-label="'+g50Esc(a.n)+' con su Grammy">'+defs+'<rect width="240" height="170" fill="url(#'+uid+'b)"/>'+conf+'<rect x="0" y="162" width="240" height="8" fill="#f5c54233"/><g transform="translate(60 20)">'+body+'</g></svg>'}
+function g60Img(p){const a=S.A[p.aid],s=p.sid!=null?S.S[p.sid]:null;if(!a)return '';return '<div class="g60"><div class="t"><small>Grammy Night</small><b>🏆 Grammy '+p.y+' · '+g50Esc(p.cats.join(' · '))+'</b></div>'+g60Person(p.v,a,'g60'+p.aid+'_'+p.y)+'<div class="cap"><b>'+g50Esc(a.n)+'</b>'+(s?' · «'+g50Esc(s.t)+'»':'')+'</div></div>'}
+/* ganadores de las 4 categorías principales, agrupados por artista (una sola publicación por artista y ceremonia) */
+function g60Wins(ed){const M=['Álbum del Año','Grabación del Año','Canción del Año','Mejor Artista Nuevo'],by=new Map();
+ M.forEach(cn=>{const w=g50Winner(g50FindCat(ed,cn));if(!w||!w.a)return;const s=cn==='Mejor Artista Nuevo'?(w.s||g50ArtistWork(ed,w.a.id)):w.s;let r=by.get(w.a.id);if(!r){r={a:w.a,items:[]};by.set(w.a.id,r)}r.items.push({c:cn,s})});
+ return [...by.values()]}
+function g60Ps(r,y,k,L){
+ const a=r.a,it=r.items[0],s=it.s,g=(s&&s.g)||a.g||'música',bna=it.c==='Mejor Artista Nuevo',noun=s&&s.type==='Álbum'?'álbum':'sencillo',P=s&&S.P&&S.P[s.pr],prod=P?', producido por '+P.n:'',f=[];
+ if(s&&s.crit!=null&&!isNaN(+s.crit))f.push('la crítica lo recibió con una nota media de '+(+s.crit).toFixed(1)+'/10');
+ if(s){if(s.type==='Álbum'&&s.apk&&s.apk<999)f.push('alcanzó el #'+s.apk+' del Billboard 200');else if(s.peak&&s.peak<999)f.push('llegó al #'+s.peak+' del Hot 100')}
+ const ft=f.length?' Por el camino, '+f.join(' y ')+'.':'';
+ let A;
+ if(s)A=(bna?pc(['Hace poco casi nadie conocía mi nombre, y hoy tengo en las manos el premio a Mejor Artista Nuevo. Todo empezó con «'+s.t+'», un '+noun+' de '+g+prod+'.','Mejor Artista Nuevo… todavía me tiembla la voz. Mi camino arrancó con «'+s.t+'», un '+noun+' de '+g+prod+' que hicimos con toda el alma.'],k+'A')
+  :pc(['Hace mucho que soñaba con este momento. «'+s.t+'» es un '+noun+' de '+g+prod+', y todo en él nació de un lugar muy honesto.','Para mí, «'+s.t+'» no es solo un '+noun+' de '+g+prod+': es la parte más sincera de lo que quería contar.','«'+s.t+'» llegó como un '+noun+' de '+g+prod+' que nos exigió muchísimo, y verlo aquí lo vale todo.'],k+'A'))+ft;
+ else A='Esta noche el mundo conoció mi nombre y todavía no lo asimilo. Mi música de '+g+' llegó mucho más lejos de lo que imaginé.';
+ let B='';
+ if(bna)B='Este '+y+' lo cambió todo: pasé de tocar para unos pocos a escuchar mi música en todas partes, y no me alcanzan las palabras para agradecerlo.';
+ else if(a.deb!=null&&a.deb<y)B='Debuté en '+a.deb+(a.aw>1?' y con esta noche ya sumo '+a.aw+' Grammys':'')+'. Han sido años de '+g+', de aprender, de equivocarme y volver a intentarlo, y hoy siento que valió la pena cada uno.';
+ const C=L?pc(['Gracias a '+hdl(L.n)+' por creer en este proyecto desde el primer día y por no soltarme nunca, y a mi equipo —productores, músicos, managers y cada persona que estuvo en el estudio y en la carretera— por dejarlo todo. Y gracias a ustedes por escuchar cada canción. 🙏','Gracias a mi disquera, '+hdl(L.n)+', por apostar por mí, y a mi equipo, que trabajó incansablemente detrás de cada detalle. Este premio también es de ustedes. Y gracias a quienes escucharon la música. 💛'],k+'C')
+  :pc(['Soy independiente, así que todo esto lo construimos en casa: gracias a mi equipo —productores, músicos, managers y cada persona que estuvo conmigo en el estudio y en la carretera— por creer cuando nadie más lo hacía. Esto es de ustedes. 🙏','Sin una disquera detrás, mi equipo lo fue todo. Gracias por cada madrugada, cada idea y cada sacrificio. Este gramófono es suyo tanto como mío. 💛'],k+'C');
+ return [A,B,C].filter(Boolean)}
+function g60Posts(){const out=[],lo=S.week-POSTW48;g50MainGrammyEditions().forEach(ed=>{const w=wkO(ed.y,51)+1;if(w>S.week||w<lo)return;
+ g60Wins(ed).forEach(r=>{const a=r.a,L=a.l!=null&&S.L[a.l]?S.L[a.l]:null,k='g60'+ed.y+'_'+a.id,cats=r.items.map(i=>i.c),lst=cats.length>1?cats.slice(0,-1).join(', ')+' y '+cats[cats.length-1]:cats[0],s=r.items[0].s;
+  let cm=[...fanT(k,'gr')];try{cm.push(...friendCm(a,k,ed.y,'gr',2,null,{t:s?s.t:'',c:cats[0],y:ed.y}))}catch(er){}
+  if(L)cm.push({u:hdl(L.n),lab:1,go:'labProf('+a.l+')',t:pc(['Orgullosísimos de ti, '+hdl(a.n)+'. Qué noche para toda la familia 🏆','Te lo mereces todo, '+hdl(a.n)+'. Gracias por dejarnos ser parte de esto 💛'],k+'l')});
+  cm.push({u:hdl(a.n),artist:1,go:'x33cp('+a.id+')',t:pc(['Gracias a todos por tanto cariño 🙏','Todavía no me lo creo 😭 los quiero muchísimo','Esto es de todos los que estuvieron ahí ✨'],k+'a')});
+  out.push({kind:'g60',y:ed.y,w,aid:a.id,sid:s?s.id:null,cats,v:g50H(k+'img')%3,tx:'🏆 ¡Gracias! Esta noche me llevé '+lst+' en los Grammy '+ed.y+'. #Grammys'+(cats.includes('Mejor Artista Nuevo')?' #MejorArtistaNuevo':''),ps:g60Ps(r,ed.y,k,L),cm,lk:Math.round((9000+(a.pop||0)*1500+(a.prest||0)*600)*(.7+g50H(k)%70/100))})})});return out}
+const _g60gp=genPost;genPost=function(p){if(p.kind!=='g60')return _g60gp(p);const a=S.A[p.aid];if(!a)return '';return '<article class="pb-p gold"><div class="h"><span class="pa">🎙️</span><b style="color:var(--t,#fff);cursor:pointer" onclick="x33cp('+p.aid+')">'+g50Esc(a.n)+'</b><span>· Sem '+(p.w%52+1)+' · '+(2026+Math.floor(p.w/52))+'</span></div><p>'+tgH(p.tx)+'</p>'+g60Img(p)+'<div class="g60-tx">'+p.ps.map(t=>'<p>'+tgH(t)+'</p>').join('')+'</div><div class="lk">❤️ '+fmtN(p.lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(p.lk/6))+'</div>'+cmBlock(p.cm)+'</article>'};
+const _g60Aw=awardPosts;awardPosts=function(){const out=_g60Aw();try{g60Posts().forEach(p=>out.push(p))}catch(er){console.error(er)}return out};
 /* ===== v53: Super Bowl · anuncio del medio tiempo en Publicaciones (póster oficial, reacciones, medios y tendencia) ===== */
 (()=>{if(!document.getElementById('sb53-css')){const st=document.createElement('style');st.id='sb53-css';st.textContent=`.sb53{border:1px solid #ffd86655;border-radius:14px;margin:10px 0;overflow:hidden;color:#fff;text-align:center;padding:16px 12px 14px;background:radial-gradient(circle at 50% 0%,#ffd86655,transparent 58%),linear-gradient(160deg,#0b1633,#1b2f6b 55%,#0a0f24)}
 .sb53 small{display:block;font-size:10px;letter-spacing:.28em;color:#ffd866;font-weight:700;margin-bottom:6px}
