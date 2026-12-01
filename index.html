@@ -107,7 +107,7 @@ save();ui()}
 function best(list,k){return list.map(s=>({s,v:s.crit*8+Math.min(40,s.pts/12)+S.A[s.a].prest*.3+k})).sort((x,y)=>y.v-x.v)}
 function cats(){const yi=Math.floor(S.week/52),el=S.S.filter(s=>Math.floor(s.wk/52)==yi&&s.wk<=S.week&&s.weeks>0),o=[];
 o.push(['Canción del Año',el]);o.push(['Álbum del Año',el.filter(s=>s.type=='Álbum'||s.q>70)]);o.push(['Mejor Artista Nuevo',el.filter(s=>S.A[s.a].deb==yr(S.week))]);G.forEach(g=>o.push([CN('s',g),el.filter(s=>s.g==g)]));return o}
-function nominate(){S.noms=cats().map(([c,l])=>({c,n:best(l,0).slice(0,['Canción del Año','Álbum del Año','Grabación del Año'].includes(c)?8:5).map(x=>x.s.id),w:null})).filter(x=>x.n.length>1);
+function nominate(){S.noms=cats().map(([c,l])=>({c,n:(l.cat?topN(l,1,1):best(l,0)).slice(0,['Canción del Año','Álbum del Año','Grabación del Año'].includes(c)?8:5).map(x=>x.s.id),w:null})).filter(x=>x.n.length>1);
 const cnt={};S.noms.forEach(c=>c.n.forEach(i=>{const l=S.S[i].l;if(l!=null)cnt[l]=(cnt[l]||0)+1}));Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([l,c])=>news('🏆 '+S.L[l].n+' consigue '+c+' nominaciones a los Grammys'))}
 function ceremony(){S.noms.forEach(c=>{const l=c.n.map(i=>S.S[i]),b=best(l,0).map(x=>({s:x.s,v:x.v+R()*20})).sort((x,y)=>y.v-x.v)[0].s;c.w=b.id;const a=S.A[b.a];a.aw++;a.prest=cl(a.prest+8);a.pop=cl(a.pop+3);if(b.l!=null){S.L[b.l].prest=cl(S.L[b.l].prest+(c.c.includes('Año')?4:2));S.awards.push({l:b.l,c:c.c,y:yr(S.week),t:b.t,a:a.n})}news('🏆 Grammy "'+c.c+'": '+(c.c=='Mejor Artista Nuevo'?a.n:sn(b))+(c.c=='Mejor Artista Nuevo'?'':' — "'+b.t+'"'))})}
 function leStore(j){const c=LZString.compressToUTF16(j);try{localStorage.setItem('lez',c)}catch(e){const old=localStorage.getItem('le');try{localStorage.removeItem('le');localStorage.setItem('lez',c)}catch(e2){if(old!=null)try{localStorage.setItem('le',old)}catch(e3){}throw e2}}try{localStorage.removeItem('le')}catch(e){}}
@@ -603,7 +603,7 @@ mk('Mejor ingeniería de sonido y producción de álbum',alb.filter(s=>S.P&&S.P[
 G.forEach(g=>{mk(CN('s',g),hit.filter(s=>s.g==g),'gs',5);mk(CN('a',g),alb.filter(s=>s.g==g),'ga',5);mk(CN('i',g),[...new Set(hit.concat(alb))].filter(s=>s.g==g),'int',5);mk(CN('d',g),el.filter(s=>s.type!='Álbum'&&s.weeks>0&&(s.ft!=null||(S.A[s.a]&&S.A[s.a].sg))&&s.g==g),'dg',5)});
 /* categorías mixtas: solo singles */
 mk('Mejor interpretación de rap melódico',hit.filter(s=>s.type!='Álbum'&&(s.g=='Rap'||s.g=='R&B')),'gs',5);mk('Mejor grabación dance/pop',hit.filter(s=>s.type!='Álbum'&&(s.g=='Electrónica'||s.g=='Pop')),'gs',5);return o}
-function topN(l,noise){const k=l.cat,H=l.H,sc=l.map(s=>({s,v:stren(s,k,H)+(noise?(R()+R()+R()-1.5)*14:0)})).filter(x=>x.v>=FLR[k]).sort((x,y)=>y.v-x.v),seen=new Set(),top=[];sc.forEach(x=>{if(top.length<l.max&&!seen.has(x.s.a)){seen.add(x.s.a);top.push(x)}});top.slice=function(){return Array.prototype.slice.call(this,0)};return top}
+function topN(l,noise,fill){const k=l.cat,H=l.H,sc=l.map(s=>({s,v:stren(s,k,H)+(noise?(R()+R()+R()-1.5)*14:0)})).filter(x=>fill||x.v>=FLR[k]).sort((x,y)=>y.v-x.v),seen=new Set(),top=[];sc.forEach(x=>{if(top.length<l.max&&!seen.has(x.s.a)){seen.add(x.s.a);top.push(x)}});top.slice=function(){return Array.prototype.slice.call(this,0)};return top}
 cats=function(){return pools(Math.floor(S.week/52))};
 const _best=best;best=function(list,k){if(list.cat)return topN(list,1);
 const cn=list.length&&S.noms.find(c=>!c.pr&&c.w==null&&c.n.length==list.length&&c.n.every((id,i)=>list[i]&&list[i].id==id));if(!cn)return _best(list,k);
