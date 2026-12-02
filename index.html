@@ -65,6 +65,7 @@ function TT_TT0(g){const r=R(),gp=TT_TG[g];
  if(r<.95)return r<.93?'Your '+pick(TT_TN):'My '+pick(TT_TS);
  return pick(['Edge of','Heart of','City of','Ghost of','Season of','Taste of','Sound of','Night of'])+' '+pick(TT_TN)}
 const tt=g=>{try{TT_TSYNC()}catch(e){}let t,k=0;do{t=TT_TT0(g);k++}while(TT_TC.set.has(TT_TKEY(t))&&k<60);if(TT_TC.set.has(TT_TKEY(t)))t+=' '+pick(['II','Pt. 2','Reprise','Redux']);return t};
+const fwEnd=w=>Math.floor(w/52)*52+51;
 const yr=w=>2026+Math.floor(w/52),dt=()=>'Sem '+(S.week%52+1)+' · '+yr(S.week);
 function mkA(l,pop){const g=pick(G),p=pop??Math.floor(R()**1.8*85)+3,t=ri(35,95);return{id:S.A.length,n:nm(g),g,age:(()=>{const r=R();return r<.5?ri(18,24):r<.82?ri(25,30):r<.95?ri(31,36):ri(37,42)})(),pop:p,talent:t,pot:cl(t+ri(0,25)),prest:cl(p*.5+ri(0,30)),fans:cl(p*.8+ri(-10,10)),l,roy:ri(15,30),cw:ri(30,200),last:-99,aw:0,deb:null,sc:false,mood:70,ret:false}}
 function crit(q,g){const c=CR.map(([n,b,lk])=>[n,+cl(q/10+b+(lk==g?.5:0)+(R()-.5)*1.6,0,10).toFixed(1)]);return{cs:c,avg:+(c.reduce((a,x)=>a+x[1],0)/c.length).toFixed(1)}}
@@ -90,7 +91,7 @@ if(R()<.3&&ch.length){const s=pick(ch);s.viral+=1.2*R()+.4;news('🔥 "'+s.t+'" 
 if(R()<.12){const a=pick(S.A.filter(x=>!x.ret));a.pop=cl(a.pop-6);a.fans=cl(a.fans-4);news('📰 '+a.n+' protagoniza una polémica pública')}
 if(R()<.1){const a=pick(S.A.filter(x=>!x.ret&&x.l!=0&&x.l!=null));if(a){a.pop=cl(a.pop+8);news('🌟 '+a.n+' gana popularidad inesperada tras una gira')}}
 if(R()<.35){const a=mkA(null,ri(2,15));a.pot=ri(55,98);a.bid=null;S.A.push(a);if(R()<.4)news('📱 Un artista desconocido, '+a.n+', sube una canción que se vuelve viral')}
-mine().forEach(a=>{if(a.hi&&S.week<a.hi.to)return;a.cw--;if(a.cw<=0){a.l=null;news('📄 El contrato de '+a.n+' expiró: ahora es agente libre')}else if(a.pop>45&&a.cw<30&&R()<.04){a.l=(window.thiefLabel?thiefLabel():ri(1,S.L.length-1));news('🚨 '+S.L[a.l].n+' roba a '+a.n+' de '+S.name+regTheft(a))}});
+mine().forEach(a=>{if(a.fwl&&!a.ret){a.cw=Math.max((a.cw||0)-1,fwEnd(a.fwl.wk)-w+1);return}if(a.hi&&S.week<a.hi.to)return;a.cw--;if(a.cw<=0){a.l=null;news('📄 El contrato de '+a.n+' expiró: ahora es agente libre')}else if(a.pop>45&&a.cw<30&&R()<.04){a.l=(window.thiefLabel?thiefLabel():ri(1,S.L.length-1));news('🚨 '+S.L[a.l].n+' roba a '+a.n+' de '+S.name+regTheft(a))}});
 // chart
 const cl2=chartList().map(s=>{s.pw=power(s,w)*(.85+R()*.3);return s}).sort((x,y)=>y.pw-x.pw);cl2.forEach(s=>s.pos=null);
 cl2.slice(0,100).forEach((s,i)=>{const p=i+1,a=S.A[s.a];if(s.wk==w||s.weeks==0){}
@@ -1047,7 +1048,7 @@ const _ex17=ex;ex=function(){_ex17();autoNews()};
 const inspP=sk=>Math.max(2,Math.min(18,sk>=75?Math.round(10+(sk-75)/20*8):Math.round(2+(sk-30)/45*8)));
 window.inspP=inspP;
 const fwD=a=>Math.min(2,1+(a.prest||0)/125+(a.aw>0?.2:0));
-let FWSEL=null,FWREL=null,LASTINSP=null;const FWQ=new Set();
+let FWSEL=null,FWREL=null,LASTINSP=null;
 const avgC=s=>+(s.cs.reduce((x,y)=>x+y[1],0)/s.cs.length).toFixed(1);
 
 /* --- creación de canciones: inspiración del productor + bonos de despedida --- */
@@ -1074,32 +1075,31 @@ mkS=function(a,wk,mkt,type,pr){
 const _rl10=rel;
 rel=function(){
  const e=$('la'),a=e?S.A[+e.value]:null,t=$('lt')?$('lt').value:'',wk=S.week+(+($('lw')?$('lw').value:0));
- if(a&&a.fwl&&!a.fwl.done&&wk>a.fwl.wk)return alert(a.n+' se retira con su álbum de despedida (Sem '+(a.fwl.wk%52+1)+'): no puede lanzar nada después. Elige una fecha anterior.');
+ if(a&&a.fwl&&wk>a.fwl.wk)return alert(a.n+' ya tiene su último álbum (Sem '+(a.fwl.wk%52+1)+'). Seguirá en activo hasta el final del año, pero no lanzará más música.');
  const fwOn=!!(a&&a.fwp&&!a.fwl&&t=='Álbum'),n0=S.S.length;
  FWREL=fwOn?a.id:null;LASTINSP=null;
  try{_rl10()}finally{FWREL=null}
  if(S.S.length<=n0)return;
  const s=S.S[S.S.length-1],li=LASTINSP;LASTINSP=null;
  if(fwOn){
-  a.fwl={wk:s.wk,id:s.id};delete a.fwp;a.cw=Math.max(a.cw||0,(s.wk-S.week)+3);
-  news('💿 «'+s.t+'» será el álbum de despedida de '+a.n+': se retirará al salir (Sem '+(s.wk%52+1)+' '+yr(s.wk)+')');
+  a.fwl={wk:s.wk,id:s.id};delete a.fwp;a.cw=Math.max(a.cw||0,fwEnd(s.wk)-S.week+1);
+  news('💿 «'+s.t+'» será el álbum de despedida de '+a.n+': sale en la Sem '+(s.wk%52+1)+' y se retirará al cierre de '+yr(s.wk)+' (Sem 52)');
  }
  if(li&&li.s===s&&typeof popup=='function')popup({cls:'green',ic:'✨',t:'¡Momento de inspiración!',html:'<b>'+esc(li.P.n)+'</b> y <b>'+esc(li.a.n)+'</b> vivieron una sesión mágica en el estudio.<br><br>Calidad <b>+'+Math.round(li.bq)+'</b> · Crítica <b>+'+li.dc.toFixed(1)+'</b> por criterio<br>Nota de la crítica: <b>'+s.crit+'/10</b>',btns:[{l:'Genial',p:1}]});
  save();ui()};
 
-/* --- retiro tras salir el álbum de despedida --- */
+/* --- estreno de despedida; retiro separado al cierre del año --- */
 const _ex10c=ex;
 ex=function(){
  _ex10c();
  S.A.forEach(a=>{
-  if(!a.fwl||a.ret||S.week<a.fwl.wk||FWQ.has(a.id))return;
-  const s=S.S[a.fwl.id],tt0=s?s.t:'su último álbum';FWQ.add(a.id);
+  if(!a.fwl||a.ret||S.week<a.fwl.wk||a.fwl.done)return;
+  const s=S.S[a.fwl.id],tt0=s?s.t:'su último álbum';
   if(!a.fwl.done){
    a.fwl.done=1;a.pop=cl(a.pop+5);a.fans=cl(a.fans+8);a.prest=cl(a.prest+4);S.L[0].prest=cl(S.L[0].prest+2);
-   news('💿🎤 «'+tt0+'», el álbum de despedida de '+a.n+', ya está disponible. El mundo se despide de una leyenda de '+S.name);
-   if(typeof popup=='function')popup({cls:'gold',ic:'💿',t:'Álbum de despedida',html:'<b>'+esc(a.n)+'</b> publica «'+esc(tt0)+'» y se despide de la música.<br><br>La crítica y los fans responden con un impacto especial: <b>+5 popularidad · +8 fanbase · +4 prestigio</b>.',btns:[{l:'Despedirse 🎤',p:1}]});
+   news('💿🎤 «'+tt0+'», el álbum de despedida de '+a.n+', ya está disponible. Su retiro oficial será al cierre de '+yr(a.fwl.wk));
+   if(typeof popup=='function')popup({cls:'gold',ic:'💿',t:'Álbum de despedida',html:'<b>'+esc(a.n)+'</b> publica «'+esc(tt0)+'». Seguirá en activo hasta la semana 52 de '+yr(a.fwl.wk)+'.<br><br>La crítica y los fans responden con un impacto especial: <b>+5 popularidad · +8 fanbase · +4 prestigio</b>.',btns:[{l:'Celebrar el lanzamiento 🎤',p:1}]});
   }
-  setTimeout(()=>{FWQ.delete(a.id);if(!a.ret)retire(a.id)},0);
  })};
 
 /* --- vista Lanzar: banner de despedida, inspiración visible --- */
@@ -1108,10 +1108,10 @@ function syncFw(){
  const a=S.A[+e.value],lt=$('lt'),btn=document.querySelector('button.p[onclick="rel()"]'),isAl=lt&&lt.value=='Álbum';
  if(!a){b.innerHTML='';return}
  if(a.fwp&&!a.fwl){
-  b.innerHTML='<div class="card" style="border:1px solid #f5c542;margin:0 0 8px"><b>💿 Álbum de despedida de '+esc(a.n)+'</b><br><span class="m">Será su último trabajo: se retirará cuando salga a la venta.</span><br>• Crítica: <b class="g">+'+fwD(a).toFixed(1)+'</b> por criterio (homenaje a su carrera)<br>• Calidad +8 y marketing +15<br>• Impacto extra: mucha más viralidad en el debut, y al salir +5 popularidad, +8 fanbase y +4 prestigio<br>• Solo cuenta si eliges <b>Álbum</b>. Después no podrá lanzar nada más.'+(isAl?'':'<br><span class="m">⚠️ Estás eligiendo un single: el álbum de despedida sigue pendiente.</span>')+'<div class="row" style="margin-top:6px"><button onclick="fwCancel('+a.id+')">Cancelar despedida</button></div></div>';
+  b.innerHTML='<div class="card" style="border:1px solid #f5c542;margin:0 0 8px"><b>💿 Álbum de despedida de '+esc(a.n)+'</b><br><span class="m">Será su último trabajo: se retirará al finalizar el año de lanzamiento (semana 52).</span><br>• Crítica: <b class="g">+'+fwD(a).toFixed(1)+'</b> por criterio (homenaje a su carrera)<br>• Calidad +8 y marketing +15<br>• Impacto extra: mucha más viralidad en el debut, y al salir +5 popularidad, +8 fanbase y +4 prestigio<br>• Solo cuenta si eliges <b>Álbum</b>. Después no podrá lanzar nada más.'+(isAl?'':'<br><span class="m">⚠️ Estás eligiendo un single: el álbum de despedida sigue pendiente.</span>')+'<div class="row" style="margin-top:6px"><button onclick="fwCancel('+a.id+')">Cancelar despedida</button></div></div>';
   if(btn)btn.textContent=isAl?'💿 Lanzar álbum de despedida':'Lanzar';
- }else if(a.fwl&&!a.fwl.done){
-  b.innerHTML='<div class="card" style="border:1px solid #f5c542;margin:0 0 8px">💿 Su álbum de despedida ya está programado (Sem '+(a.fwl.wk%52+1)+' '+yr(a.fwl.wk)+'). No puede programar lanzamientos posteriores.</div>';
+ }else if(a.fwl&&!a.ret){
+  b.innerHTML='<div class="card" style="border:1px solid #f5c542;margin:0 0 8px">💿 Álbum de despedida '+(a.fwl.done?'publicado':'programado')+' (Sem '+(a.fwl.wk%52+1)+' '+yr(a.fwl.wk)+'). Retiro oficial: semana 52 de '+yr(a.fwl.wk)+'. No puede programar lanzamientos posteriores al álbum.</div>';
   if(btn)btn.textContent='Lanzar';
  }else{b.innerHTML='';if(btn)btn.textContent='Lanzar'}
 }
@@ -1138,7 +1138,7 @@ V.Artistas=function(){
  let h=_ar10();if(typeof h!='string')return h;
  return h.replace(/(<button class="[^"]*" onclick="askc\('ret',(\d+)\)">[^<]*Retirar artista<\/button>)/g,(m,btn,id)=>{
   const a=S.A[+id];if(!a)return btn;
-  if(a.fwl)return btn+'<span class="chip">💿 Despedida programada · sale Sem '+(a.fwl.wk%52+1)+' '+yr(a.fwl.wk)+'</span>';
+  if(a.fwl)return btn+'<span class="chip">💿 Despedida '+(a.fwl.done?'publicada':'programada')+' · sale Sem '+(a.fwl.wk%52+1)+' '+yr(a.fwl.wk)+' · retiro Sem 52 '+yr(a.fwl.wk)+'</span>';
   if(a.fwp)return btn+'<button class="p" onclick="fwGo('+id+')">💿 Ir a lanzar el álbum de despedida</button><button onclick="fwCancel('+id+')">Cancelar despedida</button>';
   return btn+'<button onclick="fwGo('+id+')">💿 Retirar con álbum de despedida</button>'})};
 window.fwGo=id=>{const a=S.A[id];if(!a||a.ret)return;if(!a.fwl)a.fwp=1;FWSEL=id;tab='Lanzar';save();ui()};
@@ -1668,7 +1668,7 @@ function certEvent(s,lv){const a=S.A[s.a],c=CERT[lv],me=s.l==0;
  if(me){a.prest=cl(a.prest+(lv+1)*1.2);S.L[0].prest=cl(S.L[0].prest+.3*(lv+1));S.L[0].money+=CB[lv];
   popup({cls:'gold',ic:c[2],t:'Certificación '+c[1],html:'<div class="plq lv'+lv+'"><div class="pd1">'+c[2]+'</div><b>'+e(s.t)+'</b><span>'+e(a.n)+'</span><em>'+c[1].toUpperCase()+'</em><small>'+fmtU(s.u)+' unidades</small></div><div class="m" style="text-align:center">Bono por la certificación: <b>'+fm(CB[lv])+'</b></div>',btns:[{l:'¡Genial!',p:1}]})}}
 function certTick(){const eco=ECO[X().cyc.eco.k].u;S.S.forEach(s=>{const a=S.A[s.a];if(!a)return;let u=0;
- if(s.type=='Álbum'){if(s.ap&&okAl(s))u=Math.pow(101-s.ap,1.8)*6}else if(s.pos&&S.week-s.wk<52)u=Math.pow(101-s.pos,1.7)*7;
+ if(s.type=='Álbum'){if(s.ap&&okAl(s))u=Math.pow(101-s.ap,1.8)*6}else if(s.pos&&(S.week-s.wk<52||window.industrySleepEligible?.(s,S.week)))u=Math.pow(101-s.pos,1.7)*7;
  if(!u)return;s.u=(s.u||0)+Math.round(u*eco*(.9+R()*.2));let lv=-1;CERT.forEach((c,i)=>{if(s.u>=c[0])lv=i});if(lv>(s.cl==null?-1:s.cl)){s.cl=lv;certEvent(s,lv)}})}
 function certCard(){const l=S.S.filter(s=>s.l==0&&s.cl!=null&&s.cl>=0&&S.A[s.a]).sort((a,b)=>b.u-a.u),cnt=CERT.map((c,i)=>[c[1],l.filter(s=>s.cl>=i).length]);
  if(!l.length)return '<div class="m">Aún no tienes lanzamientos certificados. Oro: 400 K unidades · Platino: 800 K · Diamante: 6 M. Las unidades salen de tu rendimiento semanal en el Hot 100 y el Billboard 200.</div>';
@@ -2626,6 +2626,17 @@ window.x33cp=function(id){try{const a=S.A[id];if(!a)return;const x=X(),y0=yr(S.w
  const cn=k=>gl.filter(g=>g.k==k).length,hof=(x.hof||[]).includes(id),life=(x.life||[]).includes(id);
  h+=sub('🎖️ Otras galas')+'<div class="row">'+chip('📊 Billboard',cn('bbma'))+chip('📺 VMAs',cn('vma'))+chip('🏛️ Salón de la Fama',hof?'Miembro':'No')+chip('🏅 Trayectoria',life?'Sí':'No')+'</div>'
   +(gl.filter(g=>g.k!='hof').length?gl.filter(g=>g.k!='hof').sort((p,q)=>q.y-p.y).slice(0,6).map(g=>line('🏆 '+g.y+' · '+(g.k=='bbma'?'Billboard':'VMAs')+' · '+e(g.c))).join(''):line('Sin premios en Billboard ni VMAs todavía.'));
+ /* reconocimientos anuales: sólo lectura del historial persistente */
+ const pitch=Object.values(S.pitchlineAOTY||{}).filter(d=>d.w<=S.week&&d.aid===id).sort((p,q)=>q.y-p.y);
+ const group=Object.values(S.billboardGroupUp||{}).filter(d=>d.w<=S.week).sort((p,q)=>q.y-p.y);
+ const ranks=[];
+ for(const d of group)for(const [k,title] of [['songs','Canción más escuchada'],['albums','Álbum más escuchado'],['artists','Artista más escuchado']]){
+  (d[k]||[]).forEach((r,i)=>{if(i<5&&(r.ids||[r.a??r.id]).includes(id))ranks.push({y:d.y,k,title,pos:i+1,n:r.n})})
+ }
+ h+=sub('🏆 Pitchline · Artista del Año')+'<div class="row">'+chip('Reconocimientos',pitch.length)+'</div>'
+  +(pitch.length?pitch.map(d=>line('🏆 <b>'+d.y+' · Artista del Año</b> <button onclick="pitchlineRead('+d.y+')">Ver entrevista</button>')).join(''):line('Sin reconocimientos de Artista del Año.'));
+ h+=sub('📊 Billboard Group Up')+'<div class="row">'+chip('Primeros puestos',ranks.filter(r=>r.pos===1).length)+chip('Top 5',ranks.length)+'</div>'
+  +(ranks.length?ranks.map(r=>line((r.pos===1?'🏆 ':'🎖️ ')+'<b>'+r.y+' · #'+r.pos+' · '+r.title+'</b>'+(r.k==='artists'?'':' · «'+e(r.n)+'»')+' <button onclick="bbguRead('+r.y+')">Ver ranking</button>')).join(''):line('Sin posiciones en el Top 5 anual.'));
  const P3=h;h='';
  /* relación con tus artistas del mismo género */
  const mg=mineG(a.g);
@@ -3688,7 +3699,7 @@ const po=postsOf;postsOf=function(a,minW){const original=po(a,minW),ar=editions(
 const post=postH;postH=function(a,p,base){if(!p.plao)return post(a,p,base);const d=history()[p.plao];return '<article class="pb-p gold"><div class="h"><span class="pa">'+(GIc[a.g]||'🎤')+'</span><b onclick="x33cp('+a.id+')">'+esc(d.name)+' ✔</b><span>· Sem '+(d.w%52+1)+' · '+d.y+'</span></div><p>'+tgH(p.tx)+'</p>'+photos(d)+button(d)+'<div class="lk">❤️ '+fmtN(d.artistLk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(d.artistLk/6))+'</div>'+cmBlock(p.cm)+'</article>'};
 const aw=awardPosts;awardPosts=function(){const o=aw();for(const d of editions()){if(d.w<=S.week&&d.w>=S.week-POSTW48)o.push({kind:'g50m',plao:d.y,h:'Pitchline',y:d.y,w:d.w,aid:d.aid,tx:d.mediaTx,cm:d.mediaCm.map(c=>({...c})),lk:d.lk})}return o};
 const gp=genPost;genPost=function(p){if(!p.plao)return gp(p);const d=history()[p.plao];return '<article class="pb-p gold"><div class="h"><span class="pa">📰</span><b onclick="tab=\'Noticias\';ui()">Pitchline ✔</b><span>· Sem '+(d.w%52+1)+' · '+d.y+'</span></div><p>'+tgH(p.tx)+'</p>'+photos(d)+button(d)+'<div class="lk">❤️ '+fmtN(p.lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(p.lk/6))+'</div>'+cmBlock(p.cm)+'</article>'};
-const vn=V.Noticias;V.Noticias=function(){const ar=editions().filter(d=>d.w<=S.week&&(!FL.a||String(FL.a)===String(d.aid))&&(!(FL.m||NCAT==='mine')||S.A[d.aid]?.l===0));const h=vn();if(!ar.length||!['all','premios','mine'].includes(NCAT))return h;return '<div class="card"><h3>Pitchline · Artista del Año</h3>'+ar.map((d,i)=>'<details class="pl-a"'+(i===0?' open':'')+'><summary><b>'+esc(d.name)+' · '+d.y+'</b><br><span class="m">'+esc(d.title)+'</span></summary>'+photos(d)+button(d)+'</details>').join('')+'</div>'+h};
+const vn=V.Noticias;V.Noticias=function(){const ar=editions().filter(d=>d.w<=S.week&&(!FL.a||String(FL.a)===String(d.aid))&&(!(FL.m||NCAT==='mine')||S.A[d.aid]?.l===0));const h=vn();if(!ar.length||!['all','premios','mine'].includes(NCAT))return h;return h+'<div class="card"><h3>Pitchline · Artista del Año</h3>'+ar.map((d,i)=>'<details class="pl-a"'+(i===0?' open':'')+'><summary><b>'+esc(d.name)+' · '+d.y+'</b><br><span class="m">'+esc(d.title)+'</span></summary>'+photos(d)+button(d)+'</details>').join('')+'</div>'};
 const we=wkEv;wkEv=function(w){const a=we(w);if(w%52===PH){const d=(S.pitchlineAOTY||{})[yr(w)];a.push({c:'gr',i:1,h:'🏆 Pitchline · Artista del Año'+(d?' — <b>'+esc(d.name)+'</b>':'')})}return a};
 const st=document.createElement('style');st.textContent=`.plao-cover{border:1px solid #ffffff30;border-radius:14px;padding:14px 12px;margin:9px 0;background:radial-gradient(ellipse at 35% 0%,hsl(var(--ph) 50% 25%),transparent 65%),linear-gradient(145deg,#15151b,#09090e);color:#fff;text-align:center;overflow:hidden}.plao-k{font-size:10px;font-weight:800;letter-spacing:.25em}.plao-cover strong{display:block;font-size:clamp(18px,5vw,29px);letter-spacing:.06em;line-height:1.1;margin:8px 0;font-family:Georgia,serif}.plao-name{font-size:clamp(18px,4vw,26px);font-weight:800;color:#f6e9cf;overflow-wrap:anywhere}.plao-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px auto;max-width:420px}.plao-photo{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:8px;background:radial-gradient(ellipse at 50% 28%,hsl(var(--ph) 70% 52%),transparent 65%),linear-gradient(155deg,hsl(var(--ph2) 40% 23%),#101016);border:1px solid #ffffff30}.plao-photo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 8px #0009)}.plao-photo small{position:absolute;bottom:4px;left:5px;color:#fff;font-size:9px;letter-spacing:.1em}.plao-cover>small{font-size:10px;letter-spacing:.08em;color:#e2d5c5}.plao-read{width:100%;margin:5px 0 9px}.plao-qa .q{color:var(--t)}.plao-cover+button{white-space:normal}`;document.head.appendChild(st);
 })();
@@ -3704,7 +3715,7 @@ function init(){const y=yr(S.week);let t=S.bbguTracking;if(t&&t.y===y)return t;
 }
 function before(){return new Map(S.S.map(s=>[s.id,s.u||0]))}
 function after(base){if(!S||S.over)return;const t=init(),w=S.week;if(t.last>=w)return;t.last=w;
- for(const s of S.S){if(s.wk>w||!S.A[s.a])continue;const alb=s.type==='Álbum',age=w-s.wk,pos=alb?(age<78||(s.rei!=null&&w-s.rei<26)?s.ap:null):(age<52?s.pos:null),u=Math.max(0,(s.u||0)-(base.get(s.id)||0));if(!u&&!(pos>0&&pos<=100))continue;const r=t.rows[s.id]||(t.rows[s.id]={u:0,p:0,weeks:0,n1:0,peak:999});r.u+=u;if(pos>0&&pos<=100){r.p+=101-pos;r.weeks++;r.n1+=Number(pos===1);r.peak=Math.min(r.peak,pos)}}
+ for(const s of S.S){if(s.wk>w||!S.A[s.a])continue;const alb=s.type==='Álbum',age=w-s.wk,pos=alb?(age<78||(s.rei!=null&&w-s.rei<26)?s.ap:null):(age<52||window.industrySleepEligible?.(s,w)?s.pos:null),u=Math.max(0,(s.u||0)-(base.get(s.id)||0));if(!u&&!(pos>0&&pos<=100))continue;const r=t.rows[s.id]||(t.rows[s.id]={u:0,p:0,weeks:0,n1:0,peak:999});r.u+=u;if(pos>0&&pos<=100){r.p+=101-pos;r.weeks++;r.n1+=Number(pos===1);r.peak=Math.min(r.peak,pos)}}
  if(w%52===WEEK)publish();
 }
 function result(t){const songs=[],albums=[],artists=new Map();let total=0;
@@ -3732,12 +3743,136 @@ const po=postsOf;postsOf=function(a,minW){const p=po(a,minW).filter(z=>!(z.ty===
 const post=postH;postH=function(a,p,base){if(!p.bbgu)return post(a,p,base);const d=hist()[p.bbgu],lk=lkOf(a,p,base);return '<article class="pb-p"><div class="h"><span class="pa">'+(GIc[a.g]||'🎤')+'</span><b onclick="x33cp('+a.id+')">'+e(a.n)+' ✔</b><span>· Sem '+(d.w%52+1)+' · '+d.y+'</span></div><p>'+tgH(p.tx)+'</p><div class="bbgu-cover bbgu-person"><div class="bbgu-brand">billboard<span>GROUP UP '+d.y+'</span></div>'+hits(d,a.id).map(({r,i,k})=>'<div><b>#'+(i+1)+' · '+e(k==='artists'?labels[k]:r.n)+'</b><small>'+e(labels[k])+' · '+fmt(r.u)+' unidades</small></div>').join('')+'</div>'+button(d)+'<div class="lk">❤️ '+fmtN(lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(lk/6))+'</div>'+cmBlock(p.cm)+'</article>'};
 const aw=awardPosts;awardPosts=function(){const p=aw();for(const d of editions())if(d.w>=S.week-POSTW48)p.push({kind:'g50m',bbgu:d.y,h:'Billboard',y:d.y,w:d.w,aid:d.artists[0]?.id,tx:d.tx,cm:d.cm.map(c=>({...c})),lk:d.lk});return p};
 const gp=genPost;genPost=function(p){if(!p.bbgu)return gp(p);const d=hist()[p.bbgu];return '<article class="pb-p"><div class="h"><span class="pa">📊</span><b onclick="bbguRead('+d.y+')">Billboard ✔</b><span>· Sem '+(d.w%52+1)+' · '+d.y+'</span></div><p>'+tgH(p.tx)+'</p>'+cover(d)+button(d)+'<div class="lk">❤️ '+fmtN(p.lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(p.lk/6))+'</div>'+cmBlock(p.cm)+'</article>'};
-const vn=V.Noticias;V.Noticias=function(){const h=vn(),ar=editions().filter(d=>(!FL.a||hits(d,+FL.a).length)&&(!(FL.m||NCAT==='mine')||Object.keys(d.posts).some(i=>S.A[i]?.l===0)));if(!ar.length||!['all','charts','mine'].includes(NCAT))return h;return '<div class="card"><h3>📊 Billboard Group Up</h3>'+ar.map((d,i)=>'<details'+(i===0?' open':'')+'><summary><b>Year-End Charts '+d.y+'</b></summary>'+cover(d)+button(d)+'</details>').join('')+'</div>'+h};
+const vn=V.Noticias;V.Noticias=function(){const h=vn(),ar=editions().filter(d=>(!FL.a||hits(d,+FL.a).length)&&(!(FL.m||NCAT==='mine')||Object.keys(d.posts).some(i=>S.A[i]?.l===0)));if(!ar.length||!['all','charts','mine'].includes(NCAT))return h;return h+'<div class="card"><h3>📊 Billboard Group Up</h3>'+ar.map((d,i)=>'<details'+(i===0?' open':'')+'><summary><b>Year-End Charts '+d.y+'</b></summary>'+cover(d)+button(d)+'</details>').join('')+'</div>'};
 const vc=V.Chart;V.Chart=function(){const ar=editions();return (ar.length?'<div class="card"><h3>Billboard Group Up · rankings anuales</h3><div class="row">'+ar.map(d=>'<button onclick="bbguRead('+d.y+')">'+d.y+' · Top 5</button>').join('')+'</div></div>':'')+vc()};
 const we=wkEv;wkEv=function(w){const a=we(w);if(w%52===WEEK)a.push({c:'gr',i:1,h:'📊 Billboard Group Up · Year-End Charts'});return a};
 const css=document.createElement('style');css.textContent=`.bbgu-cover{background:linear-gradient(145deg,#112b40,#090d1a 72%);color:#fff;border:1px solid #36c6d85e;border-radius:14px;padding:14px;margin:9px 0;overflow:hidden;overflow-wrap:anywhere}.bbgu-brand{font-size:clamp(21px,5vw,30px);font-weight:900;letter-spacing:-.07em;line-height:1}.bbgu-brand span{display:block;font-size:11px;letter-spacing:.22em;color:#5ce5e5;margin:6px 0}.bbgu-year{font-size:clamp(34px,9vw,58px);font-weight:900;line-height:1.1;color:#fff}.bbgu-leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.bbgu-leaders>div,.bbgu-person>div:not(:first-child){background:#ffffff0c;border:1px solid #ffffff20;border-radius:8px;padding:9px;min-width:0}.bbgu-cover small,.bbgu-cover span{display:block;color:#a8d9df;font-size:10px}.bbgu-cover b{display:block;margin:4px 0;font-size:14px}.bbgu-btn{width:100%;margin:4px 0 8px}.bbgu-top{margin:12px 0}.bbgu-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--b);padding:9px 2px}.bbgu-row strong{font-size:18px;color:var(--a)}.bbgu-row small{display:block;color:var(--m);font-size:11px;overflow-wrap:anywhere}.bbgu-row b{overflow-wrap:anywhere}.bbgu-val{text-align:right;font-variant-numeric:tabular-nums}.bbgu-person>div:not(:first-child){margin-top:5px}@media(max-width:420px){.bbgu-leaders{grid-template-columns:1fr}.bbgu-row{grid-template-columns:24px minmax(0,1fr)}.bbgu-val{grid-column:2;text-align:left}}`;document.head.appendChild(css);
 window.bbgu={init,before,after,publish,result};
 })();
+
+/* Grammy Álbum del Año: debate del público basado en los nominados de la edición. */
+(()=>{
+const CAT='Álbum del Año';
+const category=ed=>(ed&&ed.noms||[]).find(c=>!c.pr&&c.c===CAT);
+const prediction=(y,c)=>{const p=(S.x40?.art||[]).find(a=>a.y===y&&a.ty==='win')?.items?.find(i=>i.c===CAT);return p&&c.n.includes(p.id)?p:null};
+function snapshot(c,y){
+ const H=heatMap(y-2026),p=prediction(y,c);
+ const rank=c.n.map(id=>S.S[id]).filter(s=>s&&S.A[s.a]).map(s=>({id:s.id,score:stren(s,'aoty',H)})).sort((a,b)=>b.score-a.score||a.id-b.id);
+ return {rank,pred:p?.id??null,confidence:p?.cf||''};
+}
+const oldCeremony=ceremony;
+ceremony=function(){
+ const y=yr(S.week),c=category({noms:S.noms});let snap=null;
+ if(c&&c.w==null&&c.n.length>1)try{snap=snapshot(c,y)}catch(err){console.error('AOTY debate snapshot',err)}
+ const result=oldCeremony.apply(this,arguments);
+ if(snap){const ed=(S.gh||[]).find(g=>g.y===y);if(ed&&category(ed)?.w!=null&&!ed.aotyDebate)ed.aotyDebate=snap}
+ return result;
+};
+function context(y){
+ const ed=(S.gh||[]).find(g=>g.y===y),c=category(ed);if(!c||c.w==null)return null;
+ const win=S.S[c.w];if(!win)return null;
+ const snap=ed.aotyDebate,p=prediction(y,c),pred=snap?snap.pred:p?.id;
+ const rank=snap?.rank||c.n.map(id=>({id})),top=rank[0];
+ const favorite=(pred!=null&&pred!==c.w?pred:rank.find(r=>r.id!==c.w)?.id);
+ const alt=S.S[favorite];if(!alt)return null;
+ const actual=rank.find(r=>r.id===c.w),gap=top&&actual&&Number.isFinite(top.score)&&Number.isFinite(actual.score)?top.score-actual.score:0;
+ const surprise=(pred!=null&&pred!==c.w&&(snap?.confidence||p?.cf)==='Favorito claro')||gap>=7||rank.findIndex(r=>r.id===c.w)>=3;
+ return {win,alt,surprise,predMiss:pred!=null&&pred!==c.w};
+}
+function addDebate(post,y,key){
+ if(!Array.isArray(post.cm)||post._aotyDebate)return post;
+ const d=context(y);if(!d)return post;
+ const w='«'+d.win.t+'»',a='«'+d.alt.t+'»',k='aoty-debate|'+y+'|'+key;
+ const positive=[w+' fue mi álbum del año. Me alegra que la Academia lo reconociera.','Este premio no tiene que ser para el disco más vendido. '+w+' merece el reconocimiento.','La gente puede preferir otro disco, pero '+w+' también tiene muchísimo mérito.'];
+ const negative=['Para mí, '+a+' merecía Álbum del Año. No comparto el resultado.','Me gusta '+w+', pero mi voto habría sido para '+a+'.','¿En serio? Yo esperaba que ganara '+a+'. Qué decisión tan discutible.'];
+ const neutral=['Los dos discos tienen propuestas distintas. Entiendo que haya opiniones divididas.','Una cosa es ser el favorito del público y otra ganar el voto de la Academia.'];
+ const texts=[pc(positive,k+'p'),pc(negative,k+'n'),pc(neutral,k+'m')];
+ if(d.surprise){texts[1]='¡Qué sorpresa! '+a+' era mi favorito y no esperaba este resultado.';texts.push(d.predMiss?'Ni Pitchline acertó con su pronóstico. Esta categoría siempre da de qué hablar.':'No tenía a '+w+' como ganador. Esta votación me dejó sorprendido.','Que sea una sorpresa no significa que sea un mal ganador. Escuchen '+w+' completo.','Sigo pensando que '+a+' debió llevarse el gramófono. ¿Alguien más?');}
+ const users=new Set(post.cm.map(c=>c.u)),handle=i=>{let h=hsx(k+'u'+i),u;do{u='@'+FNAMES[h%FNAMES.length]+(10+Math.floor(h/FNAMES.length)%90);h++}while(users.has(u));users.add(u);return u};
+ const comments=texts.map((t,i)=>({fan:0,u:handle(i),t}));
+ if(d.surprise)comments.push({fan:0,u:handle(9),re:comments[1].u,t:'Entiendo tu punto, pero el premio también reconoce la propuesta artística. Para mí sí fue justo.'});
+ post.cm=comments.concat(post.cm.map(c=>d.predMiss&&c.u===hdl('Pitchline')&&/Lo veíamos venir/.test(c.t)?{...c,t:'Nuestro pronóstico no acertó. El resultado abre un debate entre los fans.'}:c));
+ post._aotyDebate=1;return post;
+}
+const artistPosts=postsOf;
+postsOf=function(a,minW){const out=artistPosts(a,minW);return out.map(p=>{if(p.ty==='gr'&&p.tx.includes('Grammy a '+CAT+' por'))return addDebate(p,yr(p.w),'artist'+a.id);if(p.ty==='press'&&p.w%52===51&&p.tx.includes('Grammy "'+CAT+'"')&&context(yr(p.w))?.win.a===a.id)return addDebate(p,yr(p.w),'press'+a.id+p.out);return p})};
+const labels=labelPosts;
+labelPosts=function(){return labels().map(p=>p.tx.includes('gana '+CAT+' por')?addDebate(p,yr(p.w),'label'+p.l):p)};
+const awards=awardPosts;
+awardPosts=function(){return awards().map(p=>{
+ const match=(p.kind==='g50m'&&p.cat===CAT)||(p.kind==='g60'&&p.cats?.includes(CAT))||(p.kind==='aw'&&p.k==='gram'&&!p.nom&&p.rows?.some(r=>r.c===CAT))||(p.kind==='g50l'&&p.rows?.some(r=>r.wins?.some(w=>w.c===CAT)));
+ return match?addDebate(p,p.y,'award'+p.kind+'|'+(p.aid??p.l??'official')):p;
+})};
+})();
+
+/* ===== Industry Live: eventos, fandoms y prensa dinámica ===== */
+(()=>{
+'use strict';
+const state=()=>S.industryLive||(S.industryLive={v:1,last:-1,events:[],annual:{},offers:[],fans:{},wars:[],boost:{},sleep:{},cool:{},seq:0});
+const num=v=>Math.round(v||0).toLocaleString('es-CO'), roll=k=>{let h=hsx(String(k));h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return ((h^(h>>>16))>>>0)/4294967296}, active=a=>a&&!a.ret&&a.deb!=null, song=s=>s&&!s.cx&&!s.bx&&s.type!=='Álbum', album=s=>s&&!s.cx&&!s.bx&&s.type==='Álbum', get=id=>S.A[id], work=id=>S.S[id], clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const cache=()=>{FC={k:'',v:null};PC48={k:'',m:{}}};
+const styles={war:'🔥 Chart Wars',sleeper:'📈 Sleeper Hit',comeback:'🎙️ Comeback histórico',fatigue:'📉 Sobreexposición',fandom:'💜 Fandoms',classic:'The Record · Classic Revisited',inside:'Chismelight · Inside the Industry',top30:'Pitchline · 30 Best Albums',stars:'Billboard · Greatest Pop Stars',met:'Met Gala',desk:'Tiny Desk Concert',glasto:'Glastonbury',soundtrack:'Banda sonora',doc:'Documental musical',residency:'Residencia musical',fashion:'Desfile de moda',surprise:'Álbum sorpresa',visual:'Álbum visual'};
+const mediaFor={war:'Billboard',sleeper:'Billboard',comeback:'Pitchline',fatigue:'Chismelight',fandom:'Billboard',classic:'The Record',inside:'Chismelight',top30:'Pitchline',stars:'Billboard',met:'Chismelight',desk:'The Record',glasto:'Billboard',soundtrack:'The Record',doc:'Pitchline',residency:'Billboard',fashion:'Chismelight',surprise:'Billboard',visual:'Pitchline'};
+function comments(d,aid){const a=get(aid??d.ids[0]),name=a?.n||'la industria',w=work(d.sid),rival=get(d.ids.find(i=>i!==a?.id)),f=a?fan(a):null,k='il'+d.id+'|'+aid;let lines;
+ if(d.kind==='war')lines=[name+' tiene todo mi apoyo. #ChartWars',rival?'Yo me quedo con '+rival.n+'. La competencia está buenísima.':'Ambos proyectos merecen público.','Los números finales van a estar muy interesantes.'];
+ else if(d.kind==='fatigue')lines=['Me gusta '+name+', pero necesito un descanso de tanta promoción.','Prefiero esperar un proyecto bien trabajado a otro lanzamiento inmediato.','No estoy de acuerdo, disfruto tener música nueva.'];
+ else if(d.kind==='sleeper')lines=['¡Por fin descubrieron '+(w?.t||'esta canción')+'!','La escuchaba desde que salió. Qué alegría que regrese.','Ya la agregué a mi playlist.'];
+ else if(d.kind==='top30'||d.kind==='stars')lines=['Hay varios nombres que merecían estar más arriba.','Me alegra ver a '+name+' en la selección.','Quiero comparar esta lista con mis favoritos del año.'];
+ else if(d.kind==='inside')lines=['Quiero conocer la versión de todos los involucrados.','No todo lo que se comenta tiene que ser verdad.','La industria nunca deja de sorprender.'];
+ else if(d.kind==='fandom')lines=[(f?.name||'El fandom')+' presente 💜','Cada quien tiene sus favoritos, apoyemos sin atacar a nadie.','Volví a escuchar el catálogo completo.'];
+ else if(d.kind==='comeback')lines=['¡Después de tanta espera!','Quiero escuchar cómo evolucionó su sonido.','Espero que la música esté a la altura de las expectativas.'];
+ else lines=['Me encanta esta etapa de '+name+'.','Qué oportunidad tan interesante.','Espero ver cómo se refleja en su música.'];
+ const out=lines.map((t,i)=>({u:'@'+FNAMES[(hsx(k+i)>>>0)%FNAMES.length]+(10+(hsx(k+'n'+i)>>>0)%90),t,fan:0}));out.push({u:'@musicdiary'+(d.id%90+10),re:out[0].u,t:'También estoy siguiendo esta historia.',fan:0});return out;
+}
+function emit(kind,ids,title,body,opt={}){const z=state(),d={id:++z.seq,w:S.week,kind,ids:[...new Set(ids)].filter(i=>get(i)),title,body,...opt};if(opt.key&&z.events.some(x=>x.key===opt.key))return null;z.events.push(d);if(z.events.length>280)z.events.splice(0,z.events.length-280);if(opt.annual)z.annual[opt.annual]=d;news('🗞️ '+mediaFor[kind]+': '+title);cache();return d;}
+function history(){const z=state(),m=new Map(z.events.map(d=>[d.id,d]));Object.values(z.annual).forEach(d=>m.set(d.id,d));return [...m.values()].sort((a,b)=>b.w-a.w||b.id-a.id);}
+function fan(a){const z=state();if(!z.fans[a.id]){const k='fan|'+S.seed+'|'+a.id;const n=i=>45+Math.floor(roll(k+i)*46);z.fans[a.id]={name:a.n+' '+['Collective','Nation','Club','Society','Crew','Universe'][(hsx(k)>>>0)%6],loyal:n(1),social:n(2),competitive:n(3),art:n(4),support:n(5),fatigue:0,last:-999,campaign:-999};}return z.fans[a.id];}
+function bump(a,v,until=S.week+3){const z=state(),p=z.boost[a.id];z.boost[a.id]={v:Math.min(.45,Math.max(v,p&&p.until>=S.week?p.v:0)),until:Math.max(until,p?.until||0)};}
+function recent(a,disc){return (disc||S.S.filter(s=>!s.cx&&!s.bx&&s.a===a.id&&s.wk<=S.week)).filter(s=>s.wk>=S.week-12);}
+function campaign(a,manual=false){const f=fan(a),s=S.S.filter(s=>song(s)&&s.a===a.id&&s.wk<=S.week&&S.week-s.wk<52).sort((p,q)=>(q.pos?101-q.pos:0)-(p.pos?101-p.pos:0)||q.wk-p.wk)[0];if(!s||S.week-f.campaign<12)return false;f.campaign=S.week;const gain=.08+f.support/450;bump(a,gain,S.week+3);a.fans=cl(a.fans+.7);f.social=cl(f.social+1);emit('fandom',[a.id],f.name+' organiza una campaña de escucha','El fandom impulsa «'+s.t+'» durante las próximas semanas. Su apoyo crece con la lealtad y actividad de sus seguidores.',{sid:s.id,artist:true,tag:'FandomPower'});return true;}
+window.ilCampaign=id=>{const a=get(id);if(!a||a.l!==0||!active(a))return;if(S.L[0].money<6000)return alert('La campaña cuesta $6,000.');if(!campaign(a,true))return alert('Necesitas un sencillo reciente y esperar 12 semanas entre campañas.');S.L[0].money-=6000;save();ui();if(document.getElementById('ap-m'))x33cp(id);};
+const eligibleSleep=(s,w)=>{const p=S?.industryLive?.sleep?.[s.id];return !!(p&&w>=p.start&&w<=p.until&&song(s));};window.industrySleepEligible=eligibleSleep;
+const oldChart=chartList;chartList=function(){const l=oldChart(),z=S?.industryLive;if(!z)return l;const seen=new Set(l.map(s=>s.id));for(const id of Object.keys(z.sleep)){const s=work(+id);if(s&&!seen.has(s.id)&&eligibleSleep(s,S.week))l.push(s);else if(s&&S.week-s.wk>=52&&S.week>z.sleep[id].until)s.pos=null;}return l;};
+const oldPower=power;power=function(s,w){let p=oldPower(s,w),z=S?.industryLive;if(!z)return p;const f=z.fans[s.a],b=z.boost[s.a],sl=z.sleep[s.id],a=get(s.a);if(eligibleSleep(s,w)){const age=w-sl.start;p=Math.max(p,oldPower({...s,wk:w-Math.min(10,age),viral:Math.min(1.8,Math.max(.3,sl.strength))},w)*Math.max(.45,1-age/18));}if(b&&w<=b.until)p*=1+b.v;if(f)p*=1-Math.min(.27,f.fatigue/330);return Number.isFinite(p)?p:0;};
+function warTick(disc){const z=state(),w=S.week;
+ for(const r of z.wars){if(r.done)continue;const works=r.sids.map(work).filter(s=>album(s));if(works.length<2){r.done=1;continue;}if(w===r.release){r.debut=works.map(s=>s.ap||999);r.base=works.map(s=>s.u||0);works.forEach(s=>bump(get(s.a),.12,w+2));emit('war',r.ids,'Chart Wars: '+works.map(s=>'«'+s.t+'»').join(' vs '),'Los álbumes llegan la misma semana. '+works.map(s=>sn(s)+': debut '+(s.ap?'#'+s.ap:'fuera del Billboard 200')).join(' · ')+'. Los fandoms ya compiten por el liderazgo.',{artist:true,rows:works.map(s=>({name:s.t,credit:sn(s),value:s.ap?'#'+s.ap:'—'})),tag:'ChartWars'});}if(w>=r.release+2){r.done=1;const rows=works.map((s,i)=>({name:s.t,credit:sn(s),value:Math.max(0,(s.u||0)-(r.before?.[i]||0)),id:s.id})).sort((a,b)=>b.value-a.value);emit('war',r.ids,'Chart Wars: '+rows[0].name+' '+(rows[0].value===rows[1].value?'empata en consumo':'lidera la batalla'),'Balance de las primeras tres semanas por unidades de consumo del Billboard 200. No es una rivalidad personal.',{rows:rows.map(x=>({...x,value:num(x.value)+' unidades'})),artist:true,tag:'ChartWars'});}}
+ for(const rw of [w,w+1,w+2]){const list=S.S.filter(s=>album(s)&&s.wk===rw&&!s.ilSurprise&&active(get(s.a))&&get(s.a).pop>=60).sort((a,b)=>get(b.a).pop-get(a.a).pop||b.crit-a.crit);const a=list[0],b=a&&list.find(s=>s.a!==a.a&&s.l!==a.l);if(!b)continue;const key=rw+'|'+[a.id,b.id].sort((x,y)=>x-y).join('|');if(z.wars.some(r=>r.key===key||r.release===rw))continue;const r={key,release:rw,sids:[a.id,b.id],ids:[a.a,b.a],before:[a.u||0,b.u||0]};z.wars.push(r);if(z.wars.length>100)z.wars=z.wars.filter(x=>!x.done||x.release>w-156);const rr=[a,b].map(s=>({name:s.t,credit:sn(s),value:'Índice '+Math.round(oldPower(s,rw))}));if(rw>w){[a,b].forEach(s=>{bump(get(s.a),.12,rw+2);fan(get(s.a)).competitive=cl(fan(get(s.a)).competitive+1)});emit('war',r.ids,'Chart Wars: '+get(a.a).n+' vs '+get(b.a).n,'Billboard proyecta una batalla para la semana '+(rw%52+1)+'. El índice comercial es una estimación, no ventas garantizadas.',{rows:rr,artist:true,tag:'ChartWars'});}else{r.before=[0,0];r.debut=[a.ap,b.ap];[a,b].forEach(s=>bump(get(s.a),.12,w+2));emit('war',r.ids,'Chart Wars: '+get(a.a).n+' vs '+get(b.a).n,'Dos grandes álbumes salen esta semana: '+[a,b].map(s=>s.t+' (#'+(s.ap||'—')+')').join(' frente a ')+'.',{artist:true,rows:rr,tag:'ChartWars'});}}}
+function sleeperTick(){const z=state(),w=S.week;for(const [id,p] of Object.entries(z.sleep)){if(w>p.until){const s=work(+id);if(s&&w-s.wk>=52)s.pos=null;delete z.sleep[id];}}if(w-(z.cool.sleeper??-999)<7||roll('sleeper'+S.seed+w)>.30)return;const pool=S.S.filter(s=>song(s)&&w-s.wk>=18&&w-s.wk<=520&&(s.peak||999)>20&&(w-s.wk>=52||!s.pos||s.pos>60)&&!s.ilSleeper&&s.crit>=6&&active(get(s.a)));pool.sort((a,b)=>((b.crit||0)+roll('s'+b.id+w)*4)-((a.crit||0)+roll('s'+a.id+w)*4));const s=pool[0];if(!s)return;const a=get(s.a),f=fan(a);s.ilSleeper=w;z.sleep[s.id]={start:w+1,until:w+12,strength:.6+f.social/100};z.cool.sleeper=w;f.social=cl(f.social+3);a.fans=cl(a.fans+1);emit('sleeper',[a.id],'«'+s.t+'» de '+a.n+' resurge inesperadamente','Publicada en '+yr(s.wk)+', la canción encuentra un nuevo público gracias a playlists y videos de fans. Su regreso competirá en el Hot 100 durante hasta 12 semanas.',{sid:s.id,artist:true,tag:'SleeperHit'});}
+function artistTick(disc){const z=state(),w=S.week;for(const a of S.A){if(!active(a))continue;const l=disc.get(a.id)||[],f=fan(a),re=recent(a,l),albums=re.filter(album).length,n=re.length,previous=f.fatigue;f.fatigue=clamp(Math.round(f.fatigue*.78+Math.max(0,n-3)*5+Math.max(0,albums-1)*9+(n>2?Math.max(0,(a.pop-75)/9):0)));if(f.fatigue>=50&&previous<50&&w-(f.last||-999)>20){f.last=w;f.loyal=cl(f.loyal-2);emit('fatigue',[a.id],a.n+': ¿demasiada exposición mediática?','En 13 semanas publicó '+n+' proyectos, '+albums+' álbumes. La saturación reduce temporalmente su rendimiento comercial hasta que baje el ritmo.',{artist:true,tag:'MediaFatigue'});}
+ const fresh=l.filter(s=>s.wk===w);if(fresh.length){const avg=fresh.reduce((v,s)=>v+(s.crit||0),0)/fresh.length,changed=fresh.some(s=>s.g!==a.g);if(avg>=8){f.loyal=cl(f.loyal+1);f.art=cl(f.art+.5);}else if(avg<6.5&&f.art>=70){f.loyal=cl(f.loyal-2);f.fatigue=cl(f.fatigue+3);}if(changed&&f.art>=65&&avg>=7.5){f.social=cl(f.social+2);}if(f.competitive>=75&&fresh.some(s=>s.ap&&s.ap<=10||s.pos&&s.pos<=10)){bump(a,.08,w+2);}const old=l.filter(s=>s.wk<w).reduce((max,s)=>Math.max(max,s.wk),-99999);if(old>-99999&&w-old>=104&&a.pop>=35&&w-(z.cool['cb'+a.id]??-99999)>104){z.cool['cb'+a.id]=w;const s=fresh.sort((p,q)=>Number(album(q))-Number(album(p))||q.crit-p.crit)[0];bump(a,.22+f.loyal/550,w+5);a.fans=cl(a.fans+2);f.loyal=cl(f.loyal+3);emit('comeback',[a.id],a.n+' regresa después de '+(Math.round((w-old)/52*10)/10)+' años','«'+s.t+'» marca su regreso tras '+(w-old)+' semanas sin música nueva. La expectativa acumulada potencia sus próximas semanas de chart.',{sid:s.id,artist:true,tag:'Comeback'});}for(const s of fresh){if(!album(s))continue;if(!s.ilMode&&a.l!==0&&roll('mode'+S.seed+s.id)<.085)s.ilMode=roll('mode2'+s.id)<.5?'surprise':'visual';if(s.ilMode&&!s.ilModePublished){s.ilModePublished=1;const k=s.ilMode;bump(a,k==='visual'?.20:.15,w+4);if(k==='visual')a.prest=cl(a.prest+2);emit(k,[a.id],a.n+' estrena '+(k==='visual'?'su álbum visual':'un álbum sorpresa')+' «'+s.t+'»',k==='visual'?'Una propuesta que combina música y narrativa audiovisual. La inversión impulsa su presencia mediática.':'Un estreno sin campaña pública de anuncio adicional, con impacto inmediato entre los fans.',{sid:s.id,artist:true,tag:k==='visual'?'VisualAlbum':'SurpriseAlbum'});}}}
+ if(w%4===a.id%4&&f.social>=60&&f.loyal>=65&&f.fatigue<45&&roll('campaign'+S.seed+a.id+w)<.012)campaign(a);
+ }}
+const special=[['met',18,65,25000,2,3,.08],['desk',9,35,5000,4,1,.08],['glasto',25,60,35000,3,4,.22],['soundtrack',14,48,15000,2,2,.14],['doc',33,55,18000,4,2,.12],['residency',39,70,30000,2,4,.18],['fashion',44,52,12000,1,3,.10]];
+function finishOffer(o,accept){const z=state(),a=get(o.aid),def=special.find(x=>x[0]===o.kind);if(!a||!def||o.status!=='pending')return false;if(!accept){o.status='declined';return true;}if(!active(a)||S.week>o.until){o.status='expired';return false;}if(a.l===0&&S.L[0].money<def[3])return false;if(a.l===0)S.L[0].money-=def[3];else if(a.l!=null&&S.L[a.l]){if(S.L[a.l].money<def[3]){o.status='declined';return false;}S.L[a.l].money-=def[3];}o.status='accepted';o.run=S.week+1;return true;}
+function specialTick(){const z=state(),w=S.week;for(const o of z.offers){if(o.status==='pending'&&w>o.until)o.status='expired';if(o.status!=='accepted'||w<o.run)continue;const a=get(o.aid),def=special.find(x=>x[0]===o.kind);o.status='done';if(!active(a)||!def)continue;const [k,_,__,cost,prest,pop,boost]=def;let s=S.S.filter(x=>!x.bx&&x.a===a.id&&x.wk<=w).sort((x,y)=>y.wk-x.wk)[0];const f=fan(a),score=clamp(Math.round(a.talent*.45+a.prest*.25+f.loyal*.15+roll('special'+S.seed+o.id)*15));const factor=score>=72?1:score>=52?.65:.25;a.prest=cl(a.prest+prest*factor);a.pop=cl(a.pop+pop*factor);a.fans=cl(a.fans+factor*2);bump(a,boost*factor,w+4);f.social=cl(f.social+2*factor);let extra='';if(k==='soundtrack'){s=mkS(a,w+1,35,'Single');s.ilSoundtrack=1;extra=' Canción original: «'+s.t+'», estreno la próxima semana.';}if(k==='residency'){const revenue=Math.round((a.pop+f.support)*550*factor);if(a.l!=null&&S.L[a.l])S.L[a.l].money+=revenue;extra=' Ingresos: '+fm(revenue)+'.';}emit(k,[a.id],a.n+' protagoniza '+styles[k],(score>=72?'Excelente recepción del público y la prensa.':score>=52?'Recepción positiva, aunque desigual.':'La recepción fue moderada.')+' Impacto '+score+'/100. '+(k==='met'?'Aparición editorial y vestuario conceptual.':k==='desk'?'Interpretación en formato íntimo y en directo.':k==='glasto'?'Actuación en el festival.':k==='doc'?'Repaso audiovisual de su trayectoria.':k==='residency'?'Serie de conciertos en una ciudad.':k==='fashion'?'Participación en una presentación de moda.':'Participación en una banda sonora cinematográfica.')+extra,{artist:true,sid:s?.id,tag:k,score});}
+ for(const d of special){const [kind,week,min]=d;if(w%52!==week||z.offers.some(o=>o.kind===kind&&o.y===yr(w)))continue;const pool=S.A.filter(a=>active(a)&&a.pop>=min&&!a.fwl&&!(a.hi&&w<a.hi.to)).sort((a,b)=>(b.pop+b.prest*.4+roll(kind+b.id+w)*20)-(a.pop+a.prest*.4+roll(kind+a.id+w)*20));const own=pool.find(a=>a.l===0),rival=pool.find(a=>a.l!==0&&a.l!=null);for(const a of [own,rival].filter(Boolean)){const o={id:++z.seq,kind,aid:a.id,y:yr(w),w,until:w+3,status:'pending'};z.offers.push(o);if(a.l!==0)finishOffer(o,true);else news('🎟️ '+a.n+' recibe una invitación a '+styles[kind]);}}
+ z.offers=z.offers.filter(o=>o.status==='pending'||o.status==='accepted'||w-o.w<104);}
+window.ilOffer=(id,yes)=>{const o=state().offers.find(x=>x.id===id),a=o&&get(o.aid);if(!o||!a||a.l!==0)return;if(!finishOffer(o,!!yes))return alert('La oferta expiró o no hay fondos suficientes.');cache();save();ui();};
+function annual(disc){const z=state(),w=S.week,y=yr(w),start=w-w%52;
+ if(w%52===47&&!z.annual['top30'+y]){const rows=S.S.filter(s=>album(s)&&s.wk>=start&&s.wk<=w&&get(s.a)).map(s=>({id:s.id,name:s.t,credit:sn(s),score:Math.round((s.crit||0)*9+(s.art??s.q??60)*.10),value:(s.crit||0)+'/10 crítica'})).sort((a,b)=>b.score-a.score||a.id-b.id).slice(0,30);if(rows.length)emit('top30',rows.flatMap(r=>[work(r.id).a,work(r.id).ft]),'Los '+rows.length+' mejores álbumes de '+y+' según Pitchline','Selección editorial: 90% crítica y 10% ejecución artística. Las ventas no determinan el orden. #1: '+rows[0].name+'.',{rows,annual:'top30'+y,artist:true,tag:'BestAlbums'+y});}
+ if(w%52===49&&!z.annual['stars'+y]){const tracking=S.bbguTracking?.y===y?S.bbguTracking:null,units=new Map(),pts=new Map();if(tracking)for(const [id,r] of Object.entries(tracking.rows||{})){const s=work(+id);if(!s||!get(s.a))continue;for(const aid of [...new Set([s.a,s.ft].filter(i=>get(i)))]){const div=s.ft!=null&&get(s.ft)?2:1;units.set(aid,(units.get(aid)||0)+(r.u||0)/div);pts.set(aid,(pts.get(aid)||0)+(r.p||0)/div);}}const rows=S.A.filter(a=>active(a)&&((disc.get(a.id)||[]).some(s=>s.wk>=start)||units.has(a.id))).map(a=>{const f=fan(a),u=units.get(a.id)||0,p=pts.get(a.id)||0,commercial=100*(1-Math.exp(-(u/2000000+p/8000))),media=z.events.filter(d=>d.w>=start&&d.ids.includes(a.id)&&d.kind!=='top30').length,score=Math.round(commercial*.55+a.pop*.2+a.fans*.1+Math.min(100,media*15+f.social*.35)*.15);return {aid:a.id,name:a.n,credit:a.g,score,value:score+'/100 · '+num(u)+' unidades'};}).sort((a,b)=>b.score-a.score||a.aid-b.aid).slice(0,10);if(rows.length)emit('stars',rows.map(r=>r.aid),'Greatest Pop Stars '+y+' · '+rows[0].name+' encabeza el Top '+rows.length,'Billboard combina consumo (55%), popularidad (20%), alcance de fans (10%) y presencia mediática (15%). No sustituye Group Up ni el Artista del Año de Pitchline.'+(tracking?.partial?' Datos de consumo parciales de la partida anterior.':''),{rows,annual:'stars'+y,artist:true,tag:'GreatestPopStars'+y});}}
+function press(){const z=state(),w=S.week;if(w%3===0){const pool=S.S.filter(s=>album(s)&&get(s.a)&&[260,520].some(n=>w-s.wk>=n&&w-s.wk<n+3)&&!(s.ilClassic||[]).includes(w-s.wk>=520?10:5)).sort((a,b)=>b.crit-a.crit||a.id-b.id);const s=pool[0];if(s){const age=w-s.wk>=520?10:5;s.ilClassic=(s.ilClassic||[]).concat(age);const a=get(s.a),score=clamp((s.crit||0)*10+Math.min(8,(s.u||0)/500000)+(s.apk<=10?4:0)-3);emit('classic',[a.id],'Classic Revisited: «'+s.t+'», '+age+' años después','The Record revisita la propuesta de '+s.g+' de '+a.n+'. Nota original '+s.crit+'/10; valoración retrospectiva '+(score/10).toFixed(1)+'/10; '+num(s.u)+' unidades históricas. '+(score>=86?'Su legado ha crecido con el tiempo.':'Una nueva lectura de su lugar en el catálogo.'),{sid:s.id,artist:true,tag:'ClassicRevisited'});}}if(w%7===3){const n=S.N.map(raw=>{const m=/^Sem (\d+) · (\d+) — ([\s\S]*)$/.exec(raw);return m?{w:(+m[2]-2026)*52+(+m[1]-1),t:m[3]}:{w:-99999,t:String(raw)}}).find(n=>n.w>=w-3&&/roba|firma|contrato.*expir|rechaz|polémica|tensiones|rivalidad|cancel/i.test(n.t)&&!n.t.includes('Chismelight:'));if(n){const ids=S.A.filter(a=>n.t.includes(a.n)).map(a=>a.id);if(ids.length&&!z.events.some(d=>d.kind==='inside'&&d.body.includes(n.t)))emit('inside',ids,'Inside the Industry: '+get(ids[0]).n+' en el foco','Hecho registrado: '+n.t+'. Chismelight analiza las posibles consecuencias para la relación con la disquera y los próximos lanzamientos, sin presentar rumores como hechos.',{tag:'InsideTheIndustry'});}}}
+function tick(){if(!S||S.over)return;const z=state(),w=S.week;if(z.last===w)return;z.last=w;const disc=new Map();for(const s of S.S){if(s.cx||s.bx||s.wk>w)continue;if(!disc.has(s.a))disc.set(s.a,[]);disc.get(s.a).push(s);}warTick(disc);sleeperTick();artistTick(disc);specialTick();annual(disc);press();for(const [id,b] of Object.entries(z.boost))if(w>b.until)delete z.boost[id];cache();save();}
+function cover(d){return '<div class="il-cover" style="--ih:'+((hsx(d.kind)>>>0)%360)+'"><small>'+e(mediaFor[d.kind])+' · '+yr(d.w)+'</small><h3>'+e(styles[d.kind])+'</h3><b>'+e(d.title)+'</b>'+(d.rows?.length?'<div class="il-mini">'+d.rows.slice(0,3).map((r,i)=>'<div><strong>'+(i+1)+'</strong> '+e(r.name)+' <small>'+e(r.value)+'</small></div>').join('')+'</div>':'')+'</div>';}
+function readButton(d){return '<button onclick="ilRead('+d.id+')">Leer artículo →</button>';}
+window.ilRead=id=>{const d=history().find(r=>r.id===id);if(!d)return;const rows=(d.rows||[]).map((r,i)=>'<div class="il-r"><b>#'+(i+1)+'</b><div><strong>'+e(r.name)+'</strong><small>'+e(r.credit||'')+'</small></div><span>'+e(r.value)+'</span></div>').join('');popup({ic:'📰',t:styles[d.kind],html:cover(d)+'<p>'+e(d.body)+'</p>'+rows+'<div class="row">'+d.ids.slice(0,10).map(i=>'<button onclick="popNext();x33cp('+i+')">'+e(get(i)?.n||'')+'</button>').join('')+'</div>'+cmBlock(comments(d)),btns:[{l:'Cerrar',p:1}]});};
+function artistText(d,a){const f=fan(a),s=work(d.sid);if(d.kind==='top30'||d.kind==='stars'){const list=(d.rows||[]).map((r,i)=>({r,i})).filter(({r})=>d.kind==='stars'?r.aid===a.id:work(r.id)?.a===a.id||work(r.id)?.ft===a.id);return 'Gracias por este reconocimiento de @'+mediaFor[d.kind].toLowerCase()+' · '+list.map(({r,i})=>'#'+(i+1)+' '+r.name).join(' · ')+'.';}if(d.kind==='war')return 'Gracias '+f.name+' por acompañarme esta semana. Que hable la música, no las peleas.';if(d.kind==='fatigue')return 'Gracias por sus opiniones. Quiero que cada etapa de mi música tenga su propio espacio.';if(d.kind==='sleeper')return 'No esperaba que «'+(s?.t||'mi canción')+'» volviera a encontrar tantos oyentes. ¡Gracias!';if(d.kind==='fandom')return '¡'+f.name+', gracias por apoyar mi música! Escuchen a su ritmo.';return 'Gracias por acompañarme en '+styles[d.kind]+(s?' · «'+s.t+'»':'')+'.';}
+const oldPosts=postsOf;postsOf=function(a,minW){const p=oldPosts(a,minW).slice();for(const d of history()){if(!d.artist||!d.ids.includes(a.id)||d.w>S.week||(minW!=null&&d.w<minW))continue;p.push({w:d.w,ty:'il',bo:0,il:d.id,tx:artistText(d,a)+' #'+(d.tag||'IndustryLive'),cm:comments(d,a.id)});}return p.sort((a,b)=>b.w-a.w);};
+const oldPost=postH;postH=function(a,p,base){if(!p.il)return oldPost(a,p,base);const d=history().find(r=>r.id===p.il);if(!d)return oldPost(a,p,base);const lk=lkOf(a,p,base);return '<article class="pb-p"><div class="h"><span class="pa">'+(GIc[a.g]||'🎤')+'</span><b onclick="x33cp('+a.id+')">'+e(a.n)+' ✔</b><span>· Sem '+(p.w%52+1)+' · '+yr(p.w)+'</span></div><p>'+tgH(p.tx)+'</p>'+cover(d)+readButton(d)+'<div class="lk">❤️ '+fmtN(lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(lk/6))+'</div>'+cmBlock(p.cm)+'</article>';};
+const oldAwards=awardPosts;awardPosts=function(){const out=oldAwards();for(const d of history()){if(d.w>S.week||d.w<S.week-POSTW48)continue;out.push({kind:'g50m',il:d.id,h:mediaFor[d.kind],aid:d.ids[0],y:yr(d.w),w:d.w,tx:d.title+' · '+d.body+' #'+(d.tag||'IndustryLive'),lk:Math.round(2000+d.ids.reduce((sum,id)=>sum+(get(id)?.fans||0)*180,0)),cm:comments(d)});}return out;};
+const oldGen=genPost;genPost=function(p){if(!p.il)return oldGen(p);const d=history().find(r=>r.id===p.il);if(!d)return oldGen(p);return '<article class="pb-p"><div class="h"><span class="pa">📰</span><b onclick="ilRead('+d.id+')">'+e(p.h)+' ✔</b><span>· Sem '+(p.w%52+1)+' · '+p.y+'</span></div><p>'+tgH(p.tx)+'</p>'+cover(d)+readButton(d)+'<div class="lk">❤️ '+fmtN(p.lk)+' · 💬 '+p.cm.length+' · 🔁 '+fmtN(Math.round(p.lk/6))+'</div>'+cmBlock(p.cm)+'</article>';};
+function fanCard(a){const f=fan(a),z=state(),b=z.boost[a.id],fields=[['Lealtad',f.loyal],['Actividad en redes',f.social],['Competitividad',f.competitive],['Exigencia artística',f.art],['Apoyo comercial',f.support],['Saturación',f.fatigue]];return '<div class="card il-fandom"><h3>💜 '+e(f.name)+'</h3><div class="m">'+fmtN(fol(a))+' seguidores · '+(b&&b.until>=S.week?'Impulso comercial activo':'Comunidad musical')+'</div>'+fields.map(([k,v])=>'<div class="il-meter"><span>'+k+'</span><div><i style="width:'+v+'%"></i></div><b>'+v+'/100</b></div>').join('')+(a.l===0&&!a.ret?'<button onclick="ilCampaign('+a.id+')">Campaña de escucha · $6,000</button>':'')+'</div>';}
+const oldHome=profHome;profHome=function(a,id,ficha){return oldHome(a,id,ficha)+fanCard(a);};
+const oldNews=V.Noticias;V.Noticias=function(){const h=oldNews(),all=history().filter(d=>(!FL.a||d.ids.includes(+FL.a))&&(!(FL.m||NCAT==='mine')||d.ids.some(i=>get(i)?.l===0)));if(!all.length)return h;const annuals=all.filter(d=>d.annual),latest=all.filter(d=>!d.annual).slice(0,12);const archive='<div class="card"><h3>📰 Industry Live · Archivo editorial</h3>'+latest.map(d=>'<div class="il-r"><div><small>'+e(mediaFor[d.kind])+' · '+yr(d.w)+' / Sem '+(d.w%52+1)+'</small><strong>'+e(d.title)+'</strong></div>'+readButton(d)+'</div>').join('')+(annuals.length?'<details><summary>Rankings anuales · '+annuals.length+'</summary>'+annuals.map(d=>'<div class="il-r"><div><strong>'+e(d.title)+'</strong></div>'+readButton(d)+'</div>').join('')+'</details>':'')+'</div>';const ix=h.indexOf('<div class="card"><h3>Pitchline · Artista del Año</h3>');const bx=h.indexOf('<div class="card"><h3>📊 Billboard Group Up</h3>');const indices=[ix,bx].filter(i=>i>=0);const at=indices.length?Math.min(...indices):h.length;return h.slice(0,at)+archive+h.slice(at);};
+const oldPanel=V.Panel;V.Panel=function(){const z=state(),h=oldPanel(),offers=z.offers.filter(o=>o.status==='pending'&&o.until>=S.week&&get(o.aid)?.l===0),warn=mine().filter(a=>fan(a).fatigue>=35);return h+(offers.length||warn.length?'<div class="card"><h3>🎟️ Industry Live · Oportunidades</h3>'+offers.map(o=>{const def=special.find(d=>d[0]===o.kind);return '<div class="il-r"><div><b>'+e(styles[o.kind])+' · '+e(get(o.aid).n)+'</b><small>'+fm(def[3])+' · vence en '+(o.until-S.week)+' sem</small></div><button class="p" onclick="ilOffer('+o.id+',1)">Aceptar</button><button onclick="ilOffer('+o.id+',0)">Rechazar</button></div>';}).join('')+warn.map(a=>'<div class="m">⚠️ '+e(a.n)+' · saturación '+fan(a).fatigue+'/100. Reduce lanzamientos para recuperar audiencia.</div>').join('')+'</div>':'');};
+const oldCal=wkEv;wkEv=function(w){const o=oldCal(w);for(const d of special)if(w%52===d[1])o.push({c:'gr',i:1,h:'🎟️ '+styles[d[0]]+' · invitaciones'});if(w%52===47)o.push({c:'gr',i:1,h:'📰 Pitchline · 30 Best Albums'});if(w%52===49)o.push({c:'gr',i:1,h:'📊 Billboard · Greatest Pop Stars'});return o;};
+const oldLaunch=V.Lanzar;V.Lanzar=function(){const h=oldLaunch();return h.replace('<div id="pv" class="card">','<div class="row"><label>Formato especial (álbum) <select id="ilMode"><option value="">Normal</option><option value="surprise">Álbum sorpresa</option><option value="visual">Álbum visual · $20,000 extra</option></select></label></div><div id="pv" class="card">');};
+let selectedMode='';const oldMk=mkS;mkS=function(a,wk,mkt,type,pr){const s=oldMk.apply(this,arguments);if(a.l===0&&type==='Álbum'&&selectedMode){s.ilMode=selectedMode;if(selectedMode==='surprise')s.ilSurprise=1;}return s;};
+const oldRel=rel;rel=function(){const mode=$('ilMode')?.value||'',t=$('lt')?.value,a=get(+$('la')?.value);if(!mode||t!=='Álbum')return oldRel.apply(this,arguments);if(mode==='surprise'&&(a?.fwp||a?.fwl||($('lcl')&&$('lcl').value!=='-1')))return alert('El álbum sorpresa se puede programar como proyecto individual, sin despedida anunciada.');const L=S.L[0],cost=mode==='visual'?20000:0;if(L.money<cost)return alert('No tienes fondos para el formato visual.');const before=S.S.length;L.money-=cost;selectedMode=mode;try{oldRel.apply(this,arguments);}finally{selectedMode='';const s=S.S[S.S.length-1];if(S.S.length<=before||!s||s.a!==a?.id||s.ilMode!==mode){L.money+=cost;}else{if(s.cx0)s.cx0.paid=Math.max(s.cx0.paid||0,0)+cost;if(mode==='surprise'){/* conserva calendario privado, retira el anuncio público anticipado */S.N=S.N.filter(n=>!(n.includes(s.t)&&n.includes(a.n)&&/Programado:|programa|anuncia|anunciado/i.test(n)));}cache();save();ui();}}};
+const css=document.createElement('style');css.textContent='.il-cover{margin:8px 0;padding:14px;border-radius:12px;background:linear-gradient(135deg,hsl(var(--ih),45%,28%),#10101a);color:#fff;border:1px solid #ffffff25;overflow-wrap:anywhere}.il-cover small{display:block;opacity:.8;font-size:11px;letter-spacing:.06em}.il-cover h3{font-size:20px;margin:6px 0}.il-mini{margin-top:10px}.il-mini div{padding:5px 0;border-top:1px solid #ffffff26}.il-mini strong{font-size:17px;margin-right:7px}.il-r{display:flex;align-items:center;gap:8px;border-top:1px solid var(--b);padding:8px 0;flex-wrap:wrap}.il-r>div{flex:1;min-width:100px;overflow-wrap:anywhere}.il-r small{display:block;color:var(--m)}.il-meter{display:grid;grid-template-columns:120px 1fr 55px;gap:7px;align-items:center;margin:8px 0;font-size:12px}.il-meter div{height:7px;border-radius:5px;background:var(--b)}.il-meter i{display:block;height:100%;background:var(--a);border-radius:5px}.il-meter b{text-align:right}';document.head.appendChild(css);
+window.industryLive={tick,state,history,fan,warTick,sleeperTick,artistTick,specialTick,annual,press,finishOffer,eligibleSleep,emit};
+})();
+
 
 })();
 
@@ -4352,7 +4487,7 @@ function plan(){
  USED=new Set();const taken={},items=[];S.S.forEach(s=>{if(s&&s.l==0&&s.wk>S.week)taken[s.wk]=1});
  const hz=S.week+26;
  mineA().forEach(a=>{
-  const fw=a.fwl&&!a.fwl.done?a.fwl.wk:null;if(hi(a)||(fw!=null&&fw<=S.week))return;
+  const fw=a.fwl?a.fwl.wk:null;if(hi(a)||(fw!=null&&fw<=S.week))return;
   const all=S.S.filter(s=>s&&s.a==a.id&&s.l==0).sort((p,q)=>p.wk-q.wk);let since=0;all.forEach(s=>{since=s.type=='Álbum'?0:since+1});
   const lastS=all[all.length-1];let albs=a.alb||0,start=Math.max(S.week+1,lastS?lastS.wk+(lastS.type=='Álbum'?10:6):S.week+1);
   for(let k=0;k<12;k++){
@@ -4369,7 +4504,7 @@ function body(){
  const wopt=(sel)=>{let o='';for(let d=1;d<=26;d++){const w=S.week+d;o+='<option value="'+w+'"'+(w==sel?' selected':'')+'>'+wl(w)+' (en '+d+')</option>'}return o};
  let h=MSG?'<div class="og-ok">'+MSG+'</div>':'';
  h+=M.map(a=>{
-  const its=PL.map((x,i)=>({x,i})).filter(o=>o.x.id==a.id),fw=a.fwl&&!a.fwl.done?a.fwl.wk:null,blocked=hi(a)||(fw!=null&&fw<=S.week);
+  const its=PL.map((x,i)=>({x,i})).filter(o=>o.x.id==a.id),fw=a.fwl?a.fwl.wk:null,blocked=hi(a)||(fw!=null&&fw<=S.week);
   const last=S.S.filter(s=>s&&s.a==a.id&&s.l==0&&s.wk<=S.week).sort((p,q)=>q.wk-p.wk)[0];
   const bg=hi(a)?'<span class="og-bg r">⏸️ Hiatus hasta '+wl(a.hi.to)+'</span>':fw!=null?'<span class="og-bg '+(blocked?'r':'y')+'">👋 Despedida '+wl(fw)+'</span>':a.cw<=12?'<span class="og-bg y">📄 Contrato por vencer</span>':'<span class="og-bg">✅ Disponible</span>';
   return '<div class="og-c'+(blocked?' no':a.cw<=12?' warn':'')+'"><div class="og-t"><b>'+(GI[a.g]||'🎶')+' '+e(a.n)+'</b>'+bg+'</div>'
@@ -5171,6 +5306,12 @@ const _exG=ex;ex=function(){_exG();try{tick();window.gosAwTick&&window.gosAwTick
 const _pitchlineEx=ex;ex=function(){_pitchlineEx();try{window.pitchlineAOTYTick()}catch(err){console.error(err)}};
 const _bbguEx=ex;ex=function(){const base=window.bbgu.before();_bbguEx();try{window.bbgu.after(base)}catch(err){console.error('Group Up',err)}};
 const _bbguStep=step;step=function(n=1){if(n&&S)window.bbgu.init();return _bbguStep(n)};
+
+const _industryLiveEx=ex;ex=function(){_industryLiveEx();try{window.industryLive.tick()}catch(err){console.error("Industry Live",err)}};
+
+/* Retiro de despedida después de procesar todos los eventos de la última semana. */
+const _fwYearEx=ex;ex=function(){_fwYearEx();for(const a of S.A){if(!a.fwl||a.ret||S.week<fwEnd(a.fwl.wk))continue;const s=S.S[a.fwl.id];retire(a.id);if(typeof popup==='function')popup({cls:'gold',ic:'🎤',t:'Retiro oficial',html:'<b>'+esc(a.n)+'</b> se retira al cierre de '+yr(a.fwl.wk)+' tras su álbum de despedida «'+esc(s?s.t:'Último álbum')+'».',btns:[{l:'Despedirse 🎤',p:1}]});}save()};
+
 if(load()){try{window.pitchlineAOTYTick();window.bbgu.init();window.bbgu.publish()}catch(err){console.error(err)}ui()}else{newGame(
 Math.floor(Math.random()*1e6),'Mi Disquera');ui()}
 </script></body></html>
