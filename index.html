@@ -3246,8 +3246,9 @@ function trCat48(t){const k=t.toLowerCase();try{if(k==='#industrylive')return 'I
 function trendData48(){const all=feed48(),lo=S.week-12;let L=all.filter(p=>p.w>=lo);if(L.length<8)L=all;
  const T={},A={},HM={};S.A.forEach(a=>{HM[hdl(a.n)]=a});
  const bump=(o,key,init,w,lk)=>{const r=o[key]||(o[key]=Object.assign({n:0,v:0,lk:0},init));r.n++;r.v+=w;r.lk+=lk};
- L.forEach(p=>{const tx=pTxt48(p),w=p.lk*(p.kind=='fyc51'?60:1)/(1+Math.max(0,S.week-p.w)/4),au=p.kind=='a'?p.a:null;
-  (tx.match(/#[\p{L}\p{N}_]+/gu)||[]).forEach(t=>bump(T,t.toLowerCase(),{t},w,p.lk));
+ const seenIL=new Set();
+ L.forEach(p=>{const tx=pTxt48(p),w=p.lk*(p.kind=='fyc51'?60:1)/(1+Math.max(0,S.week-p.w)/4)*(socialWar48(p)?.35:socialIL48(p)?.65:1),au=p.kind=='a'?p.a:null;
+  (tx.match(/#[\p{L}\p{N}_]+/gu)||[]).forEach(t=>{const tag=t.toLowerCase(),id=p.il||p.p?.il,key=id+'|'+tag,duplicate=id&&seenIL.has(key);if(id)seenIL.add(key);bump(T,tag,{t},duplicate?w*.15:w,p.lk)});
   if(au)bump(A,au.id,{a:au},w*.7,p.lk);
   (tx.match(/@[\p{L}\p{N}_]+/gu)||[]).forEach(h=>{const a=HM[h.toLowerCase()];if(a&&(!au||a.id!=au.id))bump(A,a.id,{a},w*.5,p.lk*.5)})});
  const tags=Object.values(T).sort((x,y)=>y.v-x.v).slice(0,6).map(r=>Object.assign(r,{k:'t'})),arts=Object.values(A).sort((x,y)=>y.v-x.v).slice(0,4).map(r=>Object.assign(r,{k:'a'}));
@@ -3257,8 +3258,29 @@ function trendsCard48(full){try{const D=trendData48(),top=D.list[0]?D.list[0].v:
  const rows=(full?D.list:D.list.slice(0,5)).map((r,i)=>{const hot=i==0||r.v>=top*.6,sub=r.k=='t'?trCat48(r.t)+' · Tendencia':'Artista · Tendencia en la red',nm=r.k=='t'?e(r.t):e(r.a.n),go=r.k=='t'?"trGo48('"+r.t+"')":'x33cp('+r.a.id+')';
   return '<div class="tr-r" onclick="'+go+'"><span class="tr-n">'+(i+1)+'</span><div class="mid"><small>'+sub+'</small><b>'+nm+'</b><span class="m">'+r.n+' publicacion'+(r.n==1?'':'es')+' · ❤️ '+fmtN(Math.round(r.lk))+'</span></div>'+(hot?'<span class="tr-hot">🔥 Viral</span>':'')+'</div>'}).join('');
  return '<div class="card sn-tr'+(full==1?'':' sn-sm')+'"><h3>📈 Tendencias</h3><div class="m" style="margin-bottom:4px">'+(full==1?'Los temas más virales de las últimas semanas. Toca uno para ver las publicaciones.':'Lo más viral ahora · toca uno para filtrar')+'</div>'+rows+'</div>'}catch(er){console.error(er);return ''}}
+/* Diversidad editorial: conserva todos los posts; reparte los temas en el feed general. */
+function socialIL48(p){return !!(p.il||p.p?.il)}
+function socialWar48(p){return socialIL48(p)&&/#ChartWars\b/i.test(pTxt48(p))}
+function socialFyc48(p){return p.kind==='fyc51'&&S.week-p.w>=0&&S.week-p.w<=2}
+function socialScore48(p){return p.lk*((p.kind==='fyc51'||p.kind==='g60')&&S.week-p.w<=8?120:1)/(1+Math.max(0,S.week-p.w)/10)*(socialWar48(p)?.35:socialIL48(p)?.7:1)}
+function socialMix48(list,limit){
+ // List already sorted by score. Preserve all entries, including deferred ones.
+ const normal=[],industry=[],wars=[],fresh=[];
+ for(const p of list){if(socialFyc48(p))fresh.push(p);else if(socialWar48(p))wars.push(p);else if(socialIL48(p))industry.push(p);else normal.push(p)}
+ const out=[],maxIL=Math.max(1,Math.floor(limit*.2)),maxWar=1;
+ let ni=0,ii=0,wi=0,fi=0;
+ while(out.length<list.length){let count=0,warCount=0,fyCount=0;for(let j=0;j<limit&&out.length<list.length;j++){
+  const available=[fresh[fi],normal[ni],count<maxIL?industry[ii]:null,count<maxIL&&warCount<maxWar?wars[wi]:null];
+  let pick=-1;
+  // Two fresh FYC posts in the first ten slots when available, without changing their likes.
+  if(fresh[fi]&&fyCount<Math.min(2,Math.ceil(limit/4))&&j%4===1)pick=0;
+  else for(let k=0;k<available.length;k++)if(available[k]&&(pick<0||socialScore48(available[k])>socialScore48(available[pick])))pick=k;
+  if(pick<0){if(fresh[fi])pick=0;else if(normal[ni])pick=1;else if(industry[ii])pick=2;else if(wars[wi])pick=3;else break}
+  if(pick===0){out.push(fresh[fi++]);fyCount++}else if(pick===1)out.push(normal[ni++]);else if(pick===2){out.push(industry[ii++]);count++}else{out.push(wars[wi++]);count++;warCount++}
+ }}return out;
+}
 function socialCard48(){try{const k=PUB.d||'f';let l=feed48();if(k=='m')l=l.filter(p=>(p.kind=='a'&&p.a.l==0)||(p.kind=='sb53'&&p.mine)||((p.kind=='l'||p.kind=='g50l')&&p.l==0)||(p.kind=='g60'&&S.A[p.aid]&&S.A[p.aid].l==0));
- const sc=p=>p.lk*((p.kind=='fyc51'||p.kind=='g60')&&S.week-p.w<=8?120:1)/(1+Math.max(0,S.week-p.w)/10);l.sort(k=='r'?(p,q)=>q.w-p.w:(p,q)=>sc(q)-sc(p));
+ l.sort(k=='r'?(p,q)=>q.w-p.w||Number(socialFyc48(q))-Number(socialFyc48(p)):(p,q)=>socialScore48(q)-socialScore48(p));if(k==='f')l=socialMix48(l,4);
  const tb=[['f','🔥 Para ti'],['r','🕒 Recientes'],['m','⭐ Mi disquera']].map(t=>'<button class="'+(k==t[0]?'on':'')+'" onclick="PUB.d=\''+t[0]+'\';ui()">'+t[1]+'</button>').join('');
  const tg=trendData48().tags.slice(0,5).map(r=>'<button onclick="trGo48(\''+r.t+'\')">🔥 '+e(r.t)+'</button>').join('');
  return '<div class="card sn-card"><div class="sn-h"><span style="font-size:22px">📱</span><b>Red social</b><span class="m">· lo que pasa en la industria</span></div><div class="sn-tabs">'+tb+'</div>'+(tg?'<div class="sn-tg">'+tg+'</div>':'')
@@ -3275,11 +3297,12 @@ window.apFollowH=function(a){try{const F=artFollowers(a);if(!F.length)return '<d
 window.apFollowers=function(id){const a=S.A[id];if(!a)return;const F=artFollowers(a);
  popup({ic:'👥',t:e(a.n)+' · lo siguen '+F.length+' artista'+(F.length==1?'':'s'),html:'<div style="max-height:56vh;overflow:auto">'+(F.length?F.slice(0,40).map(z=>'<div class="ap-fr" onclick="popNext();x33cp('+z.b.id+')">'+fav48(z.b)+'<div class="mid"><b>'+e(z.b.n)+'</b>'+(z.b.l==0?' <span class="me">★</span>':'')+'<small>'+e(hdl(z.b.n))+' · '+e(z.b.g)+' · '+e(labN(z.b))+(z.af>=55?' · 👫 Amigos':'')+'</small></div></div>').join('')+(F.length>40?'<div class="m" style="padding-top:8px">…y '+(F.length-40)+' más</div>':''):'<span class="m">Todavía no lo sigue ningún artista.</span>')+'</div>',btns:[{l:'Cerrar',p:1}]})};
 function qBanner48(){return '<div class="card sn-q"><span>🔎 Publicaciones con <b>'+e(PUB.q)+'</b></span><button onclick="PUB.q=\'\';ui()">Quitar filtro</button></div>'}
-V.Publicaciones=function(){const source=String(PUB.q||'').toLowerCase()==='#industrylive'&&window.industryLive?window.industryLive.archiveFeed():allFeed();const all=source.filter(p=>!PUB.q||pTxt48(p).toLowerCase().includes(String(PUB.q).toLowerCase())),f=PUB.f,l=all.filter(p=>f=='all'||(f=='a'&&(p.kind=='a'||p.kind=='fyc51'||p.kind=='sb53'))||(f=='g'&&p.kind=='gos')||(f=='l'&&(p.kind=='l'||p.kind=='g50l'))||(f=='aw'&&((p.kind=='aw'&&!p.fest)||p.kind=='g50m'||p.kind=='g60'))||(f=='fe'&&(p.kind=='f'||p.kind=='u'||p.fest||(p.kind=='a'&&(p.p.ty=='fl'||p.p.ty=='fr'))))||(f=='me'&&((p.kind=='a'&&p.a.l==0)||(p.kind=='sb53'&&p.mine)||(p.kind=='gos'&&p.mine)||((p.kind=='l'||p.kind=='g50l')&&p.l==0)||(p.kind=='g60'&&S.A[p.aid]&&S.A[p.aid].l==0)))),sc=p=>p.lk*((p.kind=='fyc51'||p.kind=='g60')&&S.week-p.w<=8?120:1)/(1+Math.max(0,S.week-p.w)/10);
- l.sort(PUB.o=='v'?(p,q)=>sc(q)-sc(p):(p,q)=>q.w-p.w);
+V.Publicaciones=function(){const source=String(PUB.q||'').toLowerCase()==='#industrylive'&&window.industryLive?window.industryLive.archiveFeed():allFeed();const all=source.filter(p=>!PUB.q||pTxt48(p).toLowerCase().includes(String(PUB.q).toLowerCase())),f=PUB.f,l=all.filter(p=>f=='all'||(f=='a'&&(p.kind=='a'||p.kind=='fyc51'||p.kind=='sb53'))||(f=='g'&&p.kind=='gos')||(f=='l'&&(p.kind=='l'||p.kind=='g50l'))||(f=='aw'&&((p.kind=='aw'&&!p.fest)||p.kind=='g50m'||p.kind=='g60'))||(f=='fe'&&(p.kind=='f'||p.kind=='u'||p.fest||(p.kind=='a'&&(p.p.ty=='fl'||p.p.ty=='fr'))))||(f=='me'&&((p.kind=='a'&&p.a.l==0)||(p.kind=='sb53'&&p.mine)||(p.kind=='gos'&&p.mine)||((p.kind=='l'||p.kind=='g50l')&&p.l==0)||(p.kind=='g60'&&S.A[p.aid]&&S.A[p.aid].l==0)))),sc=socialScore48;
+ l.sort(PUB.o=='v'?(p,q)=>sc(q)-sc(p):(p,q)=>q.w-p.w||Number(socialFyc48(q))-Number(socialFyc48(p)));
+ if(PUB.o==='v'&&f==='all'&&!PUB.q){const mixed=socialMix48(l,20);for(let i=0;i<mixed.length;i++)l[i]=mixed[i];}
  const ch=(g,v,t,on)=>'<button class="nw-chip'+(on?' on':'')+'" onclick="PUB.'+g+'=\''+v+'\';PUB.n=20;ui()">'+t+'</button>';
  const body=l.slice(0,PUB.n).map(p=>p.kind=='a'?postH(p.a,p.p,folBase(p.a)):genPost(p)).join('');
- return '<div class="sn-wrap sn-pub"><div class="sn-main">'+(PUB.q?qBanner48():'')+'<div class="card"><h3>📱 Publicaciones</h3><div class="m">Lo que publican artistas, disqueras y premios. Toca un nombre para abrir su perfil.</div><div class="pb-c">'+ch('o','v','🔥 Virales',PUB.o=='v')+ch('o','r','🕒 Recientes',PUB.o=='r')+'</div><div class="pb-c">'+ch('f','all','Todas',f=='all')+ch('f','a','🎤 Artistas',f=='a')+ch('f','l','🏢 Disqueras',f=='l')+ch('f','aw','🏆 Premios',f=='aw')+ch('f','fe','🎪 Festivales',f=='fe')+ch('f','g','💋 Chismes',f=='g')+ch('f','me','⭐ Mi disquera',f=='me')+'<button class="nw-chip'+(String(PUB.q||'').toLowerCase()==='#industrylive'?' on':'')+'" onclick="trGo48(\'#IndustryLive\')">#IndustryLive</button></div></div>'
+ return '<div class="sn-wrap sn-pub"><div class="sn-main">'+(PUB.q?qBanner48():'')+'<div class="card"><h3>📱 Publicaciones</h3><div class="m">Lo que publican artistas, disqueras y premios. Toca un nombre para abrir su perfil.</div><div class="pb-c">'+ch('o','v','🔥 Virales',PUB.o=='v')+ch('o','r','🕒 Recientes',PUB.o=='r')+'</div><div class="pb-c">'+ch('f','all','Todas',f=='all')+ch('f','a','🎤 Artistas',f=='a')+ch('f','l','🏢 Disqueras',f=='l')+ch('f','aw','🏆 Premios',f=='aw')+ch('f','fe','🎪 Festivales',f=='fe')+ch('f','g','💋 Chismes',f=='g')+ch('f','me','⭐ Mi disquera',f=='me')+'<button class="nw-chip'+(String(PUB.q||'').toLowerCase()==='#industrylive'?' on':'')+'" onclick="trGo48(\'#IndustryLive\')">#IndustryLive</button><button class="nw-chip'+(String(PUB.q||'').toLowerCase()==='#fyc'?' on':'')+'" onclick="trGo48(\'#FYC\')">#FYC</button></div></div>'
   +(l.length?'<div class="card sn-card">'+body+(l.length>PUB.n?'<button class="p" style="width:100%;margin-top:12px" onclick="PUB.n+=20;ui()">Ver más ('+(l.length-PUB.n)+')</button>':'')+'</div>':'<div class="card"><div class="m">Todavía no hay publicaciones con este filtro.</div></div>')+'</div>'+trendsCard48(2)+'</div>'};
 const _ui43=ui;ui=function(){_ui43();try{const n=$('n');if(n&&!n.querySelector('[data-pub]')){const b=document.createElement('button');b.dataset.pub=1;b.textContent='Publicaciones';b.className=tab=='Publicaciones'?'on':'';b.onclick=()=>{tab='Publicaciones';ui()};const nt=[...n.children].find(z=>z.textContent=='Noticias');n.insertBefore(b,nt?nt.nextSibling:null)}}catch(er){console.error(er)}};
 /* ---- perfiles (disquera / premios) con el mismo diseño de red social ---- */
@@ -3840,7 +3863,14 @@ function comments(d,aid){const a=get(aid??d.ids[0]),name=a?.n||'la industria',w=
 /* Alcance editorial de Industry Live: valores reproducibles, independientes del RNG de la simulación. */
 const ilWeights={war:1.65,sleeper:1.35,comeback:1.75,fatigue:1.15,fandom:.75,classic:.7,inside:1.1,top30:1.7,stars:1.85,met:1.15,metrumor:1.25,methost:1.6,metlook:1.1,metbuzz:1.65,metrecap:1.4,desk:.65,glasto:1.15,soundtrack:.8,doc:.9,residency:.85,fashion:.75,surprise:1.8,visual:1.1};
 function ilTags(d){const t=String(d.tag||'').replace(/^#+/,'');return ' #IndustryLive'+(t&&t.toLowerCase()!=='industrylive'?' #'+t:'');}
-function ilReach(d){if(d.reach&&d.reach.media&&d.reach.artists)return d.reach;
+function ilModerateReach(d,r){if(r.v===2)return r;
+ const key='ilreach-v2|'+S.seed+'|'+d.id,war=d.kind==='war',rows=[['media',r.media],...Object.entries(r.artists||{})].filter(x=>x[1]);
+ const chance=war?.055:Math.min(.20,.035*(ilWeights[d.kind]||1)+.035),winner=war&&roll(key+'event')<.12?rows[Math.floor(roll(key+'winner')*rows.length)]?.[0]:null;
+ for(const [id,p] of rows){const viral=war?id===winner:roll(key+'viral'+id)<chance,oldBurst=p.viral?2.25:1,base=war?.28:.66,burst=viral?1.7+roll(key+'burst'+id)*.7:1;
+  p.lk=Math.max(30,Math.round((p.lk||30)/oldBurst*base*burst));p.rt=Math.max(5,Math.round(p.lk*(.08+roll(key+'rt'+id)*.09)*(viral?1.25:1)));p.viral=viral;}
+ r.v=2;return r;
+}
+function ilReach(d){if(d.reach&&d.reach.media&&d.reach.artists)return ilModerateReach(d,d.reach);
  const key='ilreach|'+S.seed+'|'+d.id,wt=ilWeights[d.kind]||1,people=d.ids.map(get).filter(Boolean).map(a=>{const f=fan(a),aud=Number.isFinite(a.fw)?Math.max(100,a.fw):Math.max(100,folBase(a));return {a,f,aud,eng:clamp((f.social*.45+f.loyal*.35+f.competitive*.2)/100,.2,1)};}).sort((a,b)=>b.aud-a.aud);
  const reception=d.kind==='metlook'&&Number.isFinite(d.look?.score)? .65+d.look.score/125:1;
  const draw=.75+roll(key)*.65,viral=roll(key+'viral')<Math.min(.30,.045*wt+(people[0]?.eng||.5)*.09),burst=viral?1.8+roll(key+'burst')*.9:1;
@@ -3848,7 +3878,7 @@ function ilReach(d){if(d.reach&&d.reach.media&&d.reach.artists)return d.reach;
  const total=people.slice(0,8).reduce((sum,p,i)=>sum+p.aud*p.eng/(1+i*.85),0),baseline={Billboard:19000,Pitchline:12500,'The Record':8500,Chismelight:13500,Vogue:22000}[mediaFor[d.kind]]||8000;
  const media=make((baseline+total*.045)*wt*reception*draw*burst,'media'),artists={};
  if(d.artist)for(const p of people)artists[p.a.id]=make(p.aud*(.018+p.eng*.045)*wt*reception*(.8+roll(key+'a'+p.a.id)*.45)*burst,'a'+p.a.id);
- return d.reach={media,artists};
+ return d.reach=ilModerateReach(d,{media,artists});
 }
 function ilArtistPost(d,a){return {w:d.w,ty:'il',bo:0,il:d.id,ilReach:ilReach(d).artists[a.id],tx:artistText(d,a)+ilTags(d),cm:comments(d,a.id)};}
 function ilMediaPost(d){const r=ilReach(d).media;return {kind:'g50m',il:d.id,h:mediaFor[d.kind],aid:d.ids[0],y:yr(d.w),w:d.w,tx:d.title+' · '+d.body+ilTags(d),lk:r.lk,ilReach:r,cm:comments(d)};}
