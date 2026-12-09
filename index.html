@@ -2555,7 +2555,7 @@ function nomImg(ng){const s=ng.s;if(!s)return'';let c=s.cv;if(!c){const hs=hue(s
 function postsOf(a,minW){const id=a.id,hd=hdl(a.n),lab=a.l!=null&&S.L[a.l]?S.L[a.l].n:null,P=[],ol=OUTL(),C=(window.x22t&&window.x22t.CERT)||[],wk=(y,ph)=>(y-2026)*52+ph;
  const add=p=>{if(p.w>=0&&p.w<=S.week)P.push(p)};
  const thanks=(o,sc)=>({th:1,u:hd,me:1,t:sc!=null&&sc<5.5?'Tomo nota de la crítica, '+hdl(o)+'. Seguiremos creciendo 💪':pc(['¡Gracias por la reseña, ','Mil gracias, ','Me alegra que te guste, ','Valoro mucho tu opinión, '],o+'th')+hdl(o)+' 🙏'});
- S.S.filter(s=>ownS(s,id)&&s.wk<=S.week&&(minW==null||s.wk>=minW-45)).forEach(s=>{const alb=s.type=='Álbum',pa=S.A[s.a],co=s.ft!=null?S.A[s.ft]:null,oth=s.a==id?co:pa,k=String(s.id),tags=[oth?hdl(oth.n):null,lab?hdl(lab):null].filter(Boolean);
+ S.S.filter(s=>(ownS(s,id)||(s.evc&&s.ft==id))&&s.wk<=S.week&&(minW==null||s.wk>=minW-45)).forEach(s=>{const alb=s.type=='Álbum',pa=S.A[s.a],co=s.ft!=null?S.A[s.ft]:null,oth=s.a==id?co:pa,k=String(s.id),tags=[oth?hdl(oth.n):null,lab?hdl(lab):null].filter(Boolean);
   const rv=(s.cs||[]).slice().sort((p,q)=>q[1]-p[1]).slice(0,2),cm=[fanC(k)];
   rv.forEach((r,i)=>{const b=REV.find(z=>r[1]>=z[0]);cm.push({u:hdl(r[0]),t:'⭐ '+r[1]+'/10 · '+pc(b[1],k+r[0])})});
   const Ls=s.l!=null&&S.L[s.l]?s.l:null,pr=s.pr!=null&&S.P&&S.P[s.pr]?S.P[s.pr]:null,LC=Ls!=null?{u:hdl(S.L[Ls].n),lab:1,go:'labProf('+Ls+')'}:null;
@@ -5398,6 +5398,53 @@ const _industryLiveEx=ex;ex=function(){_industryLiveEx();try{window.industryLive
 
 /* Retiro de despedida después de procesar todos los eventos de la última semana. */
 const _fwYearEx=ex;ex=function(){_fwYearEx();for(const a of S.A){if(!a.fwl||a.ret||S.week<fwEnd(a.fwl.wk))continue;const s=S.S[a.fwl.id];retire(a.id);if(typeof popup==='function')popup({cls:'gold',ic:'🎤',t:'Retiro oficial',html:'<b>'+esc(a.n)+'</b> se retira al cierre de '+yr(a.fwl.wk)+' tras su álbum de despedida «'+esc(s?s.t:'Último álbum')+'».',btns:[{l:'Despedirse 🎤',p:1}]});}save()};
+
+/* ===== Evento de colaboración → single real (con ft de tu artista) + 3 disqueras que fichan debutantes talentosos ===== */
+(()=>{try{
+const T=()=>window.x22t,X=()=>window.X22(),rI=(a,b)=>a+Math.floor(R()*(b-a+1)),hiA=a=>!!(a&&a.hi&&S.week<a.hi.to);
+
+/* ---------- 1) La colaboración aceptada por evento sale como single real ---------- */
+const C0=E8.collab,_v=C0.view,_r=C0.res;
+C0.view=function(p){const v=_v.call(this,p);try{if(v&&v.o&&v.o[0])v.o[0][1]+=' · sale como single real con el ft de tu artista'}catch(e){}return v};
+C0.res=function(p,i){const r=_r.call(this,p,i);
+ try{
+  if(i||String(r).indexOf('🎉')!=0)return r; /* rechazada o choque creativo: igual que antes */
+  const a=S.A[p.a],b=S.A[p.b];if(!a||!b||a.id==b.id)return r;
+  if(hiA(a))return r+'<br><span class="m">🏖️ '+esc(a.n)+' está en hiatus: se acordó la colaboración, pero el sencillo no se grabó.</span>';
+  const t=T(),x=X(),af=t.aff(a.id,b.id),d=4+(a.talent-50)*.08+(af-50)*.08;
+  const s=mkS(b,S.week+1,cl(30+(a.pop+b.pop)/4),'Single'); /* el principal es quien propone; tu artista va en el ft */
+  s.t=s.t+' (feat. '+a.n+')';s.ft=a.id;s.evc=1;s.q=cl(s.q+d);
+  s.cs=s.cs.map(([n,v])=>[n,+cl(v+d/10,0,10).toFixed(1)]);s.crit=+(s.cs.reduce((u,w)=>u+w[1],0)/s.cs.length).toFixed(1);
+  s.viral=+((s.viral||0)+.2+(a.pop+b.pop)/400).toFixed(2);
+  a.last=S.week;b.last=S.week;a.fans=cl(a.fans+1);b.fans=cl(b.fans+1);
+  t.setAff(a.id,b.id,af+12);x.cc[t.key(a.id,b.id)]=S.week+12;
+  x.col.push({a:b.id,b:a.id,s:s.id,w:S.week});
+  const fee=Math.round(4000+a.pop**2*12);S.L[0].money+=fee;if(b.l>0&&S.L[b.l])S.L[b.l].money-=fee;
+  return r+'<br>🎤 <b>«'+esc(s.t)+'»</b> de '+esc(b.n)+' saldrá la próxima semana con tu artista en el ft. Cobras <b>'+fm(fee)+'</b> por el feature y la afinidad sube <b>+12</b>.<br><span class="m">Cuenta como colaboración: charts, premios (Mejor colaboración, dúo o grupo), publicaciones y supergrupo.</span>';
+ }catch(er){console.error(er);return r}};
+/* ingresos y fama semanal del feature mientras esté en listas */
+const evcTick=()=>{S.S.forEach(s=>{if(!s.evc||!s.pos||s.ft==null)return;const a=S.A[s.ft];if(!a||a.l!==0||a.ret)return;const p=s.pos;
+ S.L[0].money+=(101-p)*350*.2;if(p<=10)a.pop=cl(a.pop+.25);else if(p<=40)a.pop=cl(a.pop+.08);if(p<=40)S.L[0].prest=cl(S.L[0].prest+.05)})};
+
+/* ---------- 2) Tres disqueras nuevas que fichan debutantes talentosos y con experiencia ---------- */
+const NEWL=[{n:'Primer Acto Records',st:'prestigiosa',prest:38,mkt:42},{n:'Open Door Music',st:'comercial',prest:30,mkt:52},{n:'Fresh Ink Audio',st:'indie',prest:34,mkt:36}];
+function mkDeb(li){const a=mkA(li,rI(3,10));a.age=rI(24,31);a.talent=rI(76,93);a.pot=cl(a.talent+rI(0,8));a.prest=cl(rI(10,22));a.fans=cl(a.pop*.8+rI(0,6));
+ a.roy=rI(15,28);a.cw=rI(104,156);a.l=li;a.deb=null;a.dbt=1;a.last=S.week-8;S.A.push(a);return a}
+function ensure(){if(!S||!S.L)return;const x=X();if(x.dbl)return;x.dbl=1;
+ NEWL.forEach(d=>{S.L.push({n:d.n,money:2500000,prest:d.prest,mkt:d.mkt,st:d.st,pr:'Innovadora',dbt:1});const i=S.L.length-1;try{used.add(d.n)}catch(e){}
+  for(let k=0;k<4;k++)mkDeb(i)});
+ news('🆕 Nacen tres disqueras que apuestan por debutantes talentosos: Primer Acto Records, Open Door Music y Fresh Ink Audio')}
+const debTick=()=>{if(!X().dbl)return;S.L.forEach((L,i)=>{if(!L.dbt||L.out)return;
+ const ros=S.A.filter(a=>a.l===i&&!a.ret);if(L.money<400000)L.money+=25000;
+ if(!(ros.length<4||(ros.length<9&&S.week%6==i%6&&R()<.7)))return;
+ const cost=rI(120,320)*1000;if(L.money<cost)return;let a=null;
+ if(R()<.3){const pool=S.A.filter(z=>z.l==null&&!z.ret&&z.deb==null&&z.talent>=70&&z.age<=31).sort((p,q)=>q.talent-p.talent);a=pool[0]||null;if(a){a.l=i;a.cw=rI(104,156);delete a.bid;a.dbt=1;a.last=Math.min(a.last,S.week-8)}}
+ if(!a)a=mkDeb(i);L.money-=cost;if(a.talent>=82)news('🆕 '+L.n+' ficha al debutante '+a.n+' ('+a.age+' años, '+a.g+'), un talento con experiencia')})};
+
+const _exN=ex;ex=function(){_exN();try{evcTick();debTick()}catch(er){console.error(er)}};
+const _ldN=load;load=function(){const ok=_ldN();if(ok){try{ensure()}catch(er){console.error(er)}}return ok};
+const _ngN=newGame;newGame=function(){const r=_ngN.apply(this,arguments);try{ensure();save();ui()}catch(er){console.error(er)}return r};
+}catch(er){console.error('Patch colab/debutantes',er)}})();
 
 if(load()){try{window.pitchlineAOTYTick();window.bbgu.init();window.bbgu.publish()}catch(err){console.error(err)}ui()}else{newGame(
 Math.floor(Math.random()*1e6),'Mi Disquera');ui()}
