@@ -2652,7 +2652,8 @@ window.x33cp=function(id){try{const a=S.A[id];if(!a)return;const x=X(),y0=yr(S.w
    +line('Con afinidad alta son aliados para colaborar; con tensión pueden convertirse en rivales de verdad.'):line('No tienes artistas de '+e(a.g)+', así que no hay relación que mostrar.'));
  if(mg.length)h+=sub('⚡ Acciones con '+e(a.n))+'<div class="row"><span class="m">Con tu artista:</span><select id="x34m">'+mg.map(m=>'<option value="'+m.id+'">'+e(m.n)+' · '+AFN(T().aff(m.id,id))+'</option>').join('')+'</select></div>'+line('Colaborar y la gira suben la afinidad; la indirecta la baja. Cada acción tiene su enfriamiento por pareja.');
  const acts=mg.length?[{l:'🎤 Colaborar',d:fm(30000)+' · afinidad +10 · pide afinidad 25+',fn:()=>x34act('col',id)},{l:'🚌 Gira conjunta',d:fm(35000)+' · 8 sem · afinidad +10 · pide 40+',fn:()=>x34act('gira',id)},{l:'🕊️ Hacer las paces',d:fm(10000)+' · afinidad +8',fn:()=>x34act('paz',id)},{l:'📣 Indirecta pública',d:fm(5000)+' · afinidad −15 · con riesgo',fn:()=>x34act('ind',id)}]:[];
- apOpen(id,[['Resumen',P0],['Publicaciones',feedAll(a)],['Charts',P1],['Grammys',P2],['Galas',P3],['Relaciones',h+(window.gosSupportInfo?window.gosSupportInfo(a):'')]],acts.concat(window.gosSupportActs?window.gosSupportActs(a):[]));
+ const oAct=(a.l!==0&&!a.ret&&(!(a.l>0)||(S.L[a.l]&&!S.L[a.l].out)))?[{l:'🤝 Ofrecer colaboración',d:'Él es el principal y tu artista va en el feat. · fee '+fm(Math.round(4000+a.pop**2*12))+' · acepta según popularidad',fn:()=>x36offer(id)}]:[];
+ apOpen(id,[['Resumen',P0],['Publicaciones',feedAll(a)],['Charts',P1],['Grammys',P2],['Galas',P3],['Relaciones',h+(window.gosSupportInfo?window.gosSupportInfo(a):'')]],oAct.concat(acts,window.gosSupportActs?window.gosSupportActs(a):[]));
 }catch(er){console.error(er)}};
 
 /* ---- v34: ex-artistas (contrato rescindido) rivales + acciones con rivales ---- */
@@ -2739,6 +2740,28 @@ function tick34(){if(S.over||!S.L)return;const x=X();x.exd=x.exd||{};x.jr=x.jr||
  x.jr=x.jr.filter(j=>{if(S.week<j.end)return true;const a=S.A[j.a],b=S.A[j.b];
   if(a&&b&&a.l===0&&!a.ret){const af=T().aff(a.id,b.id),rev=Math.round((a.pop+b.pop)*420*(1+af/200)*.6);S.L[0].money+=rev;a.fans=cl(a.fans+3);b.fans=cl(b.fans+3);a.pop=cl(a.pop+2);b.pop=cl(b.pop+2);a.mood=Math.min(100,a.mood+5);setA(a.id,b.id,af+10);news('🚌 La gira de '+a.n+' con '+b.n+' termina con '+fm(rev)+' para tu disquera')}return false})}
 const _ex34=ex;ex=function(){_ex34();try{tick34()}catch(er){console.error(er)}};
+/* ---- v36: ofrecer colaboración a artistas de otras disqueras (ellos = principal, tu artista = feat.) ---- */
+const o36=(m,r)=>{let p=.3+(m.pop-r.pop)/200+m.prest/400+S.L[0].prest/500;if(r.l>0&&T().gr(r.l))p*=.4;return Math.min(.9,Math.max(.1,p))};
+const f36=r=>Math.round(4000+r.pop**2*12);
+const cd36=(m,r)=>((X().cc||{})[T().key(m.id,r.id)]||0)-S.week;
+window.x36offer=function(id){try{const r=S.A[id];if(!r||r.ret||r.l===0||(r.l>0&&!S.L[r.l]))return;
+ if(!fr(r))return alert('<b>'+e(r.n)+'</b> está en hiatus y no puede colaborar ahora.');
+ const ms=S.A.filter(a=>a.l===0&&!a.ret&&fr(a));if(!ms.length)return alert('No tienes artistas disponibles (activos y fuera de hiatus).');
+ const f=f36(r),gr=r.l>0&&T().gr(r.l);
+ popup({ic:'🤝',t:'Ofrecer colaboración',html:'<b>'+e(r.n)+'</b> ('+e(r.l>0?labN(r):'agente libre')+') sería el artista principal y tu artista iría en el <b>feat.</b> Fee: <b>'+fm(f)+'</b> (solo se cobra si acepta; si rechaza, tu artista pierde 2 de ánimo).'+(gr?' 😠 Su disquera te guarda rencor: será más difícil.':'')+'<div class="row" style="margin-top:8px"><select id="x36m" style="width:100%;max-width:100%">'+ms.map(m=>{const c=cd36(m,r);return '<option value="'+m.id+'"'+(c>0?' disabled':'')+'>'+e(m.n)+' · pop '+Math.round(m.pop)+' · acepta ~'+Math.round(o36(m,r)*100)+'%'+(c>0?' · ⏳ '+c+' sem':'')+'</option>'}).join('')+'</select></div>',btns:[{l:'🤝 Ofrecer',p:1,fn:()=>window.x36do(id)},{l:'Cancelar'}]})}catch(er){console.error(er)}};
+window.x36do=function(id){try{const r=S.A[id],m=S.A[+((document.getElementById('x36m')||{}).value)],x=X(),L0=S.L[0];
+ if(!r||!m||m.l!==0||m.ret||r.l===0||(r.l>0&&!S.L[r.l]))return alert('Elige uno de tus artistas.');
+ if(!fr(m))return alert(e(m.n)+' está en hiatus.');if(!fr(r))return alert(e(r.n)+' está en hiatus.');
+ const k=T().key(r.id,m.id),cd=(x.cc[k]||0)-S.week;if(cd>0)return alert('Esta pareja ya colaboró hace poco: podrá repetir en '+cd+' sem.');
+ const f=f36(r);if(L0.money<f)return alert('El fee de la colaboración es '+fm(f)+' y no tienes ese dinero');
+ if(R()>o36(m,r)){m.mood=Math.max(0,m.mood-2);save();ui();return alert('🙅 <b>'+e(r.n)+'</b> rechazó la colaboración'+(r.l>0&&T().gr(r.l)?' (su disquera te guarda rencor)':'')+'. No se cobró nada: puedes intentarlo con otro artista.')}
+ L0.money-=f;if(r.l>0&&S.L[r.l])S.L[r.l].money+=f;
+ const af=T().aff(r.id,m.id),d=4+(m.talent-50)*.08+(af-50)*.08,s=mkS(r,S.week+1,cl(30+(r.pop+m.pop)/4),'Single');
+ s.t=s.t+' (feat. '+m.n+')';s.ft=m.id;s.q=cl(s.q+d);s.cs=s.cs.map(([n,v])=>[n,+cl(v+d/10,0,10).toFixed(1)]);s.crit=+(s.cs.reduce((p,q)=>p+q[1],0)/s.cs.length).toFixed(1);
+ s.viral=+((s.viral||0)+.2+(r.pop+m.pop)/400).toFixed(2);m.last=S.week;r.fans=cl(r.fans+1);m.fans=cl(m.fans+1);
+ T().setAff(r.id,m.id,af+12);x.cc[k]=S.week+12;x.col.push({a:r.id,b:m.id,s:s.id,w:S.week});
+ news('🎶 '+r.n+' & '+m.n+' lanzan la colaboración «'+s.t+'»');save();ui();
+ alert('🎤 <b>'+e(r.n)+'</b> aceptó. «'+e(s.t)+'» saldrá la próxima semana. Fee pagado: '+fm(f)+'. Afinidad +12.')}catch(er){console.error(er);alert('No se pudo completar la acción.')}};
 window.x34act=function(kind,id){try{const r=S.A[id],m=S.A[+((document.getElementById('x34m')||{}).value)],x=X(),L0=S.L[0];
  if(!r||!m||m.l!==0||m.ret)return 'Elige uno de tus artistas.';
  if(!fr(m))return e(m.n)+' está en hiatus.';if(!fr(r))return e(r.n)+' está en hiatus y no puede ahora.';
