@@ -1554,6 +1554,8 @@ const st2=document.createElement('style');st2.textContent=`
 #gme .ge-env.open .ge-fl{transform:rotateX(180deg);z-index:1}
 #gme .ge-sl{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;font-size:30px;transition:opacity .3s}
 #gme .ge-env.open .ge-sl{opacity:0}
+#gme .ge-rs{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:34px;height:34px;padding:0;border-radius:50%;font-size:18px;line-height:1;opacity:.8;z-index:6}
+#gme .ge-pp,#gme .ge-fl{will-change:transform}
 #gme .ge-hint{text-align:center;color:var(--m);font-size:13px;animation:gmDots 1.6s infinite}
 #gme #gewin{margin-top:6px}
 @keyframes geShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}`;document.head.appendChild(st2);
@@ -1622,17 +1624,28 @@ function openEnv(fast){clr();if(GM.et){clearTimeout(GM.et);GM.et=null}const g=do
  const big=isBig(c),fin=big&&c.c=='Álbum del Año',mi=mineIds(c),L=[];
  if(big)L.push('📨 El presentador sostiene el sobre…');if(fin)L.push('🥁 Silencio total en la sala…');if(mi.length)L.push('📷 La cámara enfoca a <b>'+e(who(c,mi[0]))+'</b>, que '+pk(CAM,c.c+GM.y+mi[0])+'.');
  const d=document.createElement('div');d.id='gme';
- d.innerHTML='<div class=\"gh\">🏆 Ceremonia Grammy '+GM.y+'</div><div class=\"gt big\">'+e(c.c)+'</div>'+L.map(x=>'<div class=\"gcam\">'+x+'</div>').join('')
+ d.innerHTML='<button class=\"ge-rs\" onclick=\"gmEnvReset()\" title=\"Reiniciar animación\" aria-label=\"Reiniciar animación\">↻</button><div class=\"gh\">🏆 Ceremonia Grammy '+GM.y+'</div><div class=\"gt big\">'+e(c.c)+'</div>'+L.map(x=>'<div class=\"gcam\">'+x+'</div>').join('')
  +'<div class=\"ge-w\"><div class=\"ge-env\" id=\"geenv\" onclick=\"gmEnvOpen()\"><div class=\"ge-bk\"></div><div class=\"ge-pp\"><span>🏆</span>GRAMMY</div><div class=\"ge-fr\"></div><div class=\"ge-fl\"></div><div class=\"ge-sl\">🏆</div></div></div>'
  +'<div class=\"gy\" id=\"gety\">'+e((c&&c.ln)||'Y el Grammy es para')+'<i>.</i><i>.</i><i>.</i></div><div class=\"ge-hint\" id=\"gehint\">Toca el sobre para abrirlo</div><div id=\"gewin\"></div><div class=\"gbtn\" id=\"gebt\" style=\"display:none\"></div>';
- g.appendChild(d);if(fast)return envOpen();GM.et=setTimeout(envOpen,fin?4200:big?3000:GM.blocks?1800:2400)}
-function envOpen(){if(GM.et){clearTimeout(GM.et);GM.et=null}const en=document.getElementById('geenv');if(!en||en.classList.contains('open'))return;en.classList.add('open');const h=document.getElementById('gehint');if(h)h.style.display='none';
- GM.et=setTimeout(()=>{GM.et=null;if(!document.getElementById('gme'))return;reveal();const gb=document.getElementById('gmb'),w=gb&&gb.querySelector('.gwc'),r=gb&&gb.querySelector('.grx'),box=document.getElementById('gewin'),y=document.getElementById('gety');if(y)y.style.display='none';
-  if(box){if(w)box.appendChild(w.cloneNode(true));if(r)box.appendChild(r.cloneNode(true))}
+ g.appendChild(d);if(GM.ew)clearInterval(GM.ew);GM.ew=setInterval(envWatch,1500);if(fast)return envOpen();GM.et=setTimeout(envOpen,fin?4200:big?3000:GM.blocks?1800:2400)}
+function envShow(){const d=document.getElementById('gme'),box=document.getElementById('gewin');if(!d||!box||box.childNodes.length)return;reveal();const gb=document.getElementById('gmb'),w=gb&&gb.querySelector('.gwc'),r=gb&&gb.querySelector('.grx'),y=document.getElementById('gety');if(y)y.style.display='none';
+  if(w)box.appendChild(w.cloneNode(true));if(r)box.appendChild(r.cloneNode(true));if(!box.childNodes.length)box.innerHTML='<div class=\"gcam\">🏆 Ganador revelado.</div>';
   const bt=document.getElementById('gebt'),last=GM.i>=GM.cats.length-1;if(bt){bt.innerHTML='<button onclick=\"gmEnvClose()\">Ver nominados</button><button class=\"p\" onclick=\"gmEnvNext()\">'+(last?'Finalizar':'Siguiente categoría')+'</button>';bt.style.display=''}
-  const q=document.getElementById('gme');if(q)q.scrollTop=q.scrollHeight},1700)}
-function envClose(){if(GM.et){clearTimeout(GM.et);GM.et=null}const d=document.getElementById('gme');if(d)d.remove();const c=GM.cats[GM.i];document.querySelectorAll('#gm .gob').forEach(x=>x.remove());if(c&&c.w!=null)document.querySelectorAll('#gm .gn.gk').forEach(n=>{if(+n.dataset.id===c.w)n.classList.add('gwin')})}
-window.gmEnv=()=>openEnv(false);window.gmEnvOpen=envOpen;window.gmEnvClose=envClose;window.gmEnvNext=()=>{envClose();window.gmNext()};
+  d.scrollTop=d.scrollHeight}
+function envOpen(){if(GM.et){clearTimeout(GM.et);GM.et=null}const en=document.getElementById('geenv');if(!en||en.classList.contains('open'))return;en.classList.add('open');GM.eo=Date.now();const h=document.getElementById('gehint');if(h)h.style.display='none';
+ GM.et=setTimeout(()=>{GM.et=null;envShow()},1700)}
+/* vigilante: si la animación se queda pausada (app en segundo plano, temporizador perdido), la destraba sola */
+function envWatch(){if(!document.getElementById('gme')){if(GM.ew){clearInterval(GM.ew);GM.ew=null}return}const en=document.getElementById('geenv'),box=document.getElementById('gewin');if(!en||!box)return;
+ if(en.classList.contains('open')){if(!box.childNodes.length&&Date.now()-(GM.eo||0)>2200)envShow()}else if(!GM.et)GM.et=setTimeout(envOpen,800)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)envWatch()});
+/* botón ↻: reinicia la animación del sobre desde cero */
+function envReset(){if(GM.et){clearTimeout(GM.et);GM.et=null}const d=document.getElementById('gme'),old=document.getElementById('geenv');if(!d||!old)return;
+ const gb=document.getElementById('gmb');if(gb){gb.querySelectorAll('.gwc,.grx').forEach(x=>x.remove());gb.querySelectorAll('.gn.dim').forEach(x=>x.classList.remove('dim'))}
+ const n=old.cloneNode(true);n.classList.remove('open');old.replaceWith(n);void n.offsetWidth;
+ const box=document.getElementById('gewin');if(box)box.innerHTML='';const y=document.getElementById('gety');if(y){const y2=y.cloneNode(true);y2.style.display='';y.replaceWith(y2)}const h=document.getElementById('gehint');if(h)h.style.display='';const bt=document.getElementById('gebt');if(bt){bt.style.display='none';bt.innerHTML=''}
+ GM.eo=0;d.scrollTop=0;GM.et=setTimeout(envOpen,1800)}
+function envClose(){if(GM.et){clearTimeout(GM.et);GM.et=null}if(GM.ew){clearInterval(GM.ew);GM.ew=null}const d=document.getElementById('gme');if(d)d.remove();const c=GM.cats[GM.i];document.querySelectorAll('#gm .gob').forEach(x=>x.remove());if(c&&c.w!=null)document.querySelectorAll('#gm .gn.gk').forEach(n=>{if(+n.dataset.id===c.w)n.classList.add('gwin')})}
+window.gmEnv=()=>openEnv(false);window.gmEnvOpen=envOpen;window.gmEnvReset=envReset;window.gmEnvClose=envClose;window.gmEnvNext=()=>{envClose();window.gmNext()};
 window.gmAll=function(){clr();const c=GM.cats[GM.i],b=document.getElementById('gmb');if(!c||!b)return;
  if(c.inter){while(GM.k<c.lines.length){const d=gline(c.lines[GM.k++]);d.style.animationDuration='.3s';b.appendChild(d)}return}
  while(GM.k<c.n.length){const d=card(c,c.n[GM.k++]);if(d){d.style.animationDuration='.3s';hostOf(b).appendChild(d)}}
